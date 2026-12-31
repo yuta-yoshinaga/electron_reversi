@@ -14,7 +14,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
-    icon: path.join(__dirname, 'images/icon-sm.png'),
+    icon: path.join(__dirname, 'local/icon-sm.png'),
   });
 
   // メインウィンドウに表示するURLを指定します
