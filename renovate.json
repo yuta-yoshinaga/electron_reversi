@@ -40,5 +40,18 @@
       "groupName": "release actions",
       "groupSlug": "release-actions"
     }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/scripts/build-engine\\.sh$/"
+      ],
+      "matchStrings": [
+        "esbuild@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "esbuild",
+      "datasourceTemplate": "npm"
+    }
   ]
 }

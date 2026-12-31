@@ -1,6 +1,6 @@
-# The app keeps the bytes it was committed with, in part CRLF: scripts/min-js.sha256
-# records the hashes of docs/js, so a conversion on checkout would break the check.
+# CI compares these with their sources byte by byte, so a conversion on checkout would break the check.
 docs/** -text
+tests/golden.json -text
 
 # These break with CRLF line endings.
 *.sh text eol=lf
