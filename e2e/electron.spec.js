@@ -14,6 +14,7 @@ test('a game goes on after the app was closed', async ({}, testInfo) => {
       args: [...(process.env.CI ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, docs],
     });
     const page = await app.firstWindow();
+    await page.waitForLoadState('load'); // The reload below would cancel requests, which counts as a problem.
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('request', (request) => { if (!request.url().startsWith('file:')) problems.push(request.url()); });
     page.on('requestfailed', (request) => problems.push(`failed: ${request.url()}`));
