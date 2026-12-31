@@ -80,19 +80,10 @@ npm start
 
 `master` にマージすると、GitHub Pages に反映されます。インストーラーの試験に通ると、[Release](https://github.com/yuta-yoshinaga/electron_reversi/releases) も作られます。
 
-## Code signing policy
-**Status:** We are applying to SignPath Foundation. Releases are not signed yet. The following applies once the application is approved.
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-- Signed file: the Windows installer (`Electron-Reversi-Setup-x.y.z.exe`) on the [releases page](https://github.com/yuta-yoshinaga/electron_reversi/releases). GitHub Actions builds and tests it from this repository.
-- Committers and reviewers: [yuta-yoshinaga](https://github.com/yuta-yoshinaga)
-- Approvers: [yuta-yoshinaga](https://github.com/yuta-yoshinaga). Every release needs a manual approval before it is signed.
-
-### Privacy policy
+## Privacy policy
 This program does not collect any data. Games and settings stay on your computer. It will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. If you select a color theme that uses web fonts, the program loads them from Google Fonts while that theme is selected ([Google privacy policy](https://policies.google.com/privacy)).
 
-署名は SignPath Foundation に申請中で、今のリリースにはまだ付いていません。このアプリはデータを集めません。Web フォントを使うテーマを選んだときだけ、Google Fonts に接続します。
+このアプリはデータを集めません。Web フォントを使うテーマを選んだときだけ、Google Fonts に接続します。
 
 ## License
 

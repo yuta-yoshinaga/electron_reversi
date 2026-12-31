@@ -69,8 +69,6 @@ jobs:
           name: Release ${{ needs.version.outputs.new_tag }}
           body: |
             ${{ needs.version.outputs.changelog }}
-
-            [Code signing policy](https://github.com/${{ github.repository }}#code-signing-policy) (SignPath Foundation)
           artifacts: Electron-Reversi-Setup-${{ needs.version.outputs.new_version }}.exe
           artifactErrorsFailBuild: true
           immutableCreate: true
