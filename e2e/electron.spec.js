@@ -14,8 +14,8 @@ test('a game goes on after the app was closed', async ({}, testInfo) => {
   async function launch() {
     const app = await _electron.launch({
       executablePath: built || require('../node_modules/electron'),
-      // The sandbox of Chromium needs rights that CI does not have.
-      args: [...(process.env.CI ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, `--log-net-log=${netLog}`, ...(built ? [] : [docs])],
+      // The sandbox of Chromium needs rights that CI does not have. An installed app must start with it.
+      args: [...(process.env.CI && !built ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, `--log-net-log=${netLog}`, ...(built ? [] : [docs])],
     });
     const page = await app.firstWindow();
     // The reload below would cancel requests, which counts as a problem. The page asks for the theme after its load event.

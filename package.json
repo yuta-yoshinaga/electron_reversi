@@ -8,10 +8,7 @@
     "start": "electron docs",
     "test": "node --test tests/*.test.js",
     "lint": "biome lint --error-on-warnings",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=docs/local/engine.js --test-coverage-lines=80 --test-coverage-branches=80 tests/*.test.js",
-    "build:win": "node win-build.js",
-    "build:linux": "electron-packager docs Reversi --platform=linux --arch=x64 --overwrite --no-asar",
-    "build:mac": "electron-packager docs Reversi --platform=darwin --arch=x64 --overwrite --no-asar"
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=docs/local/engine.js --test-coverage-lines=80 --test-coverage-branches=80 tests/*.test.js"
   },
   "devDependencies": {
     "@electron/packager": "20.3.1",

@@ -29,7 +29,7 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          node win-build.js $env:VERSION
+          node app-build.js $env:VERSION win32 x64
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build the installer
         env:

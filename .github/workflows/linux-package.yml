@@ -1,0 +1,38 @@
+name: Linux Package
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - name: Build the package
+        run: bash installer/linux.sh "$VERSION"
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm ci
+      - name: Test the package
+        run: bash tests/linux-package.sh "linux_installer/electron-reversi_${VERSION}_amd64.deb" "$VERSION"
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-package
+          path: linux_installer/electron-reversi_${{ inputs.version }}_amd64.deb
+          if-no-files-found: error

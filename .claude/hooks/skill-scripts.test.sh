@@ -37,7 +37,7 @@ if [[ "$1 $2" == 'pr view' ]]; then
   [[ "$*" != *comments* ]] || data='{"comments":[]}'
   jq -r "${*: -1}" <<< "$data"
 elif [[ "$1 $2" == 'pr checks' ]]; then
-  jobs='[{"bucket":"pass","event":"pull_request","name":"Lint"},{"bucket":"pass","event":"pull_request","name":"Hook Tests"},{"bucket":"pass","event":"pull_request","name":"JavaScript Tests"},{"bucket":"pass","event":"pull_request","name":"Shared Page"},{"bucket":"pass","event":"pull_request","name":"Browser Tests (chromium)"},{"bucket":"pass","event":"pull_request","name":"Browser Tests (webkit)"},{"bucket":"pass","event":"pull_request","name":"Electron"},{"bucket":"pass","event":"pull_request","name":"Windows Installer / Build and Test"},{"bucket":"pass","event":"pull_request","name":"Analyze (javascript-typescript, none)"},{"bucket":"pass","event":"","name":"CodeQL"}]'
+  jobs='[{"bucket":"pass","event":"pull_request","name":"Lint"},{"bucket":"pass","event":"pull_request","name":"Hook Tests"},{"bucket":"pass","event":"pull_request","name":"JavaScript Tests"},{"bucket":"pass","event":"pull_request","name":"Shared Page"},{"bucket":"pass","event":"pull_request","name":"Browser Tests (chromium)"},{"bucket":"pass","event":"pull_request","name":"Browser Tests (webkit)"},{"bucket":"pass","event":"pull_request","name":"Electron"},{"bucket":"pass","event":"pull_request","name":"Windows Installer / Build and Test"},{"bucket":"pass","event":"pull_request","name":"Linux Package / Build and Test"},{"bucket":"pass","event":"pull_request","name":"Mac Package / Build and Test (arm64)"},{"bucket":"pass","event":"pull_request","name":"Mac Package / Build and Test (x64)"},{"bucket":"pass","event":"pull_request","name":"Analyze (javascript-typescript, none)"},{"bucket":"pass","event":"","name":"CodeQL"}]'
   case ${GH_MODE:-green} in
     pending) data=$(jq -c '.[0].bucket="pending"' <<< "$jobs") ;;
     failing) data=$(jq -c '.[0].bucket="fail"' <<< "$jobs") ;;
@@ -71,7 +71,7 @@ merge="$repo/.claude/skills/land-pr/scripts/merge-gate.sh"
 check 'merge gate all pass' 0 env GH_MODE=green GH_SHA=abc123 bash "$merge" 12 abc123
 check 'merge gate missing JavaScript Tests blocks' 1 env GH_MODE=no-tests GH_SHA=abc123 bash "$merge" 12 abc123
 # These are the required checks of develop and master.
-for job in 'Lint' 'Hook Tests' 'JavaScript Tests' 'Shared Page' 'Browser Tests (chromium)' 'Browser Tests (webkit)' 'Electron' 'Windows Installer / Build and Test' 'Analyze (javascript-typescript, none)' 'CodeQL'; do
+for job in 'Lint' 'Hook Tests' 'JavaScript Tests' 'Shared Page' 'Browser Tests (chromium)' 'Browser Tests (webkit)' 'Electron' 'Windows Installer / Build and Test' 'Linux Package / Build and Test' 'Mac Package / Build and Test (arm64)' 'Mac Package / Build and Test (x64)' 'Analyze (javascript-typescript, none)' 'CodeQL'; do
   check "merge gate without $job blocks" 1 env GH_MODE=without GH_WITHOUT="$job" GH_SHA=abc123 bash "$merge" 12 abc123
 done
 check 'merge gate pending blocks' 1 env GH_MODE=pending GH_SHA=abc123 bash "$merge" 12 abc123
