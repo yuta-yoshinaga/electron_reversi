@@ -1,29 +1,24 @@
-const packager = require("electron-packager");
+const { packager } = require("@electron/packager");
 // 毎回オプションを書き直すのは面倒くさいのでpackage.jsonから引っ張ってくる
-const package = require("./docs/package.json");
+const app = require("./docs/package.json");
+const { devDependencies } = require("./package.json");
 
 packager({
-    name: package["name"],
+    name: app.name,
     dir: "./docs",// ソースフォルダのパス
     out: "./",// 出力先フォルダのパス
-    icon: "./docs/images/icon.ico",// アイコンのパス
+    icon: "./docs/local/icon.ico",// アイコンのパス
     platform: "win32",
     arch: "x64",
-    version: "1.4.15",// Electronのバージョン
+    electronVersion: devDependencies.electron,// Electronのバージョン
     overwrite: true,// 上書き
     asar: false,// asarパッケージ化
-    "app-version": package["version"],// アプリバージョン
-    "app-copyright": "Copyright (C) 2017 "+package["author"]+".",// コピーライト
-    
-    "version-string": {// Windowsのみのオプション
-        CompanyName: "Y.Y Magic",
-        FileDescription: package["name"],
-        OriginalFilename: package["name"]+".exe",
-        ProductName: package["name"],
-        InternalName: package["name"]
-    }
-    
-}, function (err, appPaths) {// 完了時のコールバック
-    if (err) console.log(err);
+    appVersion: app.version,// アプリバージョン
+    appCopyright: app.copyright,// コピーライト
+    win32metadata: app["version-string"],// Windowsのみのオプション
+}).then((appPaths) => {
     console.log("Done: " + appPaths);
+}).catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
 });

@@ -69,3 +69,24 @@ jobs:
       - working-directory: e2e
         run: npm test -- --project=${{ matrix.browser }}
       - run: bash scripts/shared-e2e.sh --project=${{ matrix.browser }}
+
+  electron:
+    name: Electron
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npx install-electron
+      - working-directory: e2e
+        run: npm ci
+      - working-directory: e2e
+        run: xvfb-run -a npm test -- --project=electron
+      - name: Build the Windows app
+        run: |
+          node win-build.js
+          test -f Reversi-win32-x64/Reversi.exe
+          test -f Reversi-win32-x64/resources/app/local/engine.js
