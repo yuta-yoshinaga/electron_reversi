@@ -22,7 +22,7 @@ Do not edit the shared screen files in `docs/` by hand. Change them in reversigo
 
 `engine/local.ts` adapts reversinodejs game processing to the page's local AJAX transport. `engine/buffer.ts` supplies UTF-8 byte length to settings validation. `scripts/build-engine.sh sync <SHA>` pins the source commit in `scripts/engine.version`, builds `docs/local/engine.js`, and copies `tests/golden.json`. `check` regenerates both and compares them.
 
-The root `package.json` pins Electron and its packager; `docs/package.json` is the manifest of the app. `win-build.js` and the `*-build.bat` files build the apps. The `electron` project of the tests in `e2e/` needs `npm ci && npx install-electron` in the root first, because `npm ci` does not install the Electron binary. `Setup/` still lists the files of the old app and needs to be made again in Visual Studio.
+The root `package.json` pins Electron and its packager; `docs/package.json` is the manifest of the app. `win-build.js` and the `*-build.bat` files build the apps. `installer/reversi.iss` defines the Inno Setup installer, and `.github/workflows/windows-installer.yml` builds and tests it. `tests/windows-installer.ps1` runs in Windows CI because it changes the current user's Windows; do not run it locally. The `electron` project of the tests in `e2e/` needs `npm ci && npx install-electron` in the root first, because `npm ci` does not install the Electron binary.
 
 There are two browser test paths: `e2e/` runs this repository's specs against `docs/`; `scripts/shared-e2e.sh` runs reversigo's shared specs against the local engine.
 
@@ -30,7 +30,7 @@ There are two browser test paths: `e2e/` runs this repository's specs against `d
 
 ## Git workflow
 
-Pull requests target `develop`. Merging into `master` publishes the Pages site and creates a tag and GitHub Release (`.github/workflows/release-tag.yml`); the commit messages decide the version. Renovate (`renovate.json`) opens dependency updates every Monday; a person merges them. Pushes, pull requests, and merges require the user's explicit instruction in that session.
+Pull requests target `develop`. Merging into `master` publishes the Pages site and creates a GitHub Release (`.github/workflows/release-tag.yml`); the commit messages decide the version. Create the tag and release only after the installer tests pass. Renovate (`renovate.json`) opens dependency updates every Monday; a person merges them. Pushes, pull requests, and merges require the user's explicit instruction in that session.
 
 ## Shared hooks
 
