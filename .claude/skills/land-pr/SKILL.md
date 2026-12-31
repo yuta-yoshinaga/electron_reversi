@@ -27,4 +27,4 @@ If any gate condition fails, stop and report it.
 
 Merge only when the user has explicitly instructed you to merge this PR in the current session. Without that instruction, report the gate result and stop. The gate script itself never merges.
 
-A merge to `master` publishes the Pages site, and creates a tag and a GitHub Release with the Windows installer after the installer tests pass. (`.github/workflows/release-tag.yml`)
+A merge to `master` publishes the Pages site, and creates a tag and a GitHub Release with all distributables after every package test passes. (`.github/workflows/release-tag.yml`)

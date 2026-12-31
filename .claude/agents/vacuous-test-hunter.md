@@ -7,7 +7,7 @@ model: sonnet
 
 # Vacuous Test Hunter
 
-Review `tests/*.test.js`, which use `node:test` and `node:assert/strict`. Only `tests/engine.test.js` drives the `answer` in `docs/local/engine.js`. `tests/build-engine.test.js` runs `scripts/build-engine.sh` with fake tools. `tests/windows-installer.test.js` inspects `win-build.js`, `installer/reversi.iss`, `.github/workflows/release-tag.yml`, and `.github/workflows/ci.yml`. You are **read-only**: never edit a test or commit.
+Review `tests/*.test.js`, which use `node:test` and `node:assert/strict`. Only `tests/engine.test.js` drives the `answer` in `docs/local/engine.js`. `tests/build-engine.test.js` runs `scripts/build-engine.sh` with fake tools. `tests/app-build.test.js` inspects `app-build.js`, the packaging scripts, `.github/workflows/release-tag.yml`, and `.github/workflows/ci.yml`. `tests/main.test.js` checks the Electron window lifecycle using a fake Electron module. You are **read-only**: never edit a test or commit.
 
 ## The one question
 
@@ -43,7 +43,7 @@ Golden values are in `tests/golden.json`. `scripts/build-engine.sh sync` copies 
 
 ## Verifying a suspicion
 
-Put the mutation in a file that the test under review targets, then run its corresponding test file. For `tests/engine.test.js`, mutate `docs/local/engine.js` with `.claude/skills/mutation-proof/scripts/mutate.sh`, which restores the file, and run `node --test tests/engine.test.js`. For `tests/build-engine.test.js`, target `scripts/build-engine.sh`; for `tests/windows-installer.test.js`, target one of `win-build.js`, `installer/reversi.iss`, `.github/workflows/release-tag.yml`, or `.github/workflows/ci.yml`. Never discard other work with version-control restore commands.
+Put the mutation in a file that the test under review targets, then run its corresponding test file. For `tests/engine.test.js`, mutate `docs/local/engine.js` with `.claude/skills/mutation-proof/scripts/mutate.sh`, which restores the file, and run `node --test tests/engine.test.js`. For `tests/build-engine.test.js`, target `scripts/build-engine.sh`; for `tests/app-build.test.js`, target one of `app-build.js`, the packaging scripts, `.github/workflows/release-tag.yml`, or `.github/workflows/ci.yml`. For `tests/main.test.js`, target `docs/main.js`. Never discard other work with version-control restore commands.
 
 ## Report format
 

@@ -4,9 +4,9 @@
 [![Release](https://img.shields.io/github/v/release/yuta-yoshinaga/electron_reversi)](https://github.com/yuta-yoshinaga/electron_reversi/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Windows で遊べるリバーシです。Electron で作っていて、サーバーを使わずにオフラインで遊べます。同じ画面をブラウザでも遊べます。
+Windows・Mac・Linux で遊べるリバーシです。Electron で作っていて、サーバーを使わずにオフラインで遊べます。同じ画面をブラウザでも遊べます。
 
-**[Windows 版をダウンロード](https://github.com/yuta-yoshinaga/electron_reversi/releases/latest)** ／ **[ブラウザで遊んでみる](https://yuta-yoshinaga.github.io/electron_reversi/)**
+**[アプリをダウンロード](https://github.com/yuta-yoshinaga/electron_reversi/releases/latest)**（Windows・Mac・Linux） ／ **[ブラウザで遊んでみる](https://yuta-yoshinaga.github.io/electron_reversi/)**
 
 <img src=".github/images/board.png" alt="対局中の画面" width="480">
 
@@ -24,12 +24,50 @@ Windows で遊べるリバーシです。Electron で作っていて、サーバ
 
 対局、設定、戦績は、使っている PC に保存されます。アプリを閉じても、続きから遊べます。
 
-## Windows へのインストール
+## アプリの入れ方
 
-1. [最新リリース](https://github.com/yuta-yoshinaga/electron_reversi/releases/latest)から `Electron-Reversi-Setup-x.y.z.exe` をダウンロードして実行します。管理者権限は不要です。
-2. 署名がないため、「Windows によって PC が保護されました」と表示されることがあります。そのときは「詳細情報」から「実行」を選びます。
+[最新リリース](https://github.com/yuta-yoshinaga/electron_reversi/releases/latest)から、使っているパソコンに合うファイルをダウンロードします。`x.y.z` は版の番号です。
 
-新しい版は、上書きでインストールできます。アンインストールは Windows の設定の「アプリ」から行います。対局の記録は、アンインストールしても `%APPDATA%\Reversi` に残ります。
+| パソコン | ファイル | 必要なもの |
+|---|---|---|
+| Windows | `Electron-Reversi-Setup-x.y.z.exe` | 64 ビット版の Windows 10 以降 |
+| Mac（Apple シリコン） | `Electron-Reversi-x.y.z-mac-arm64.dmg` | macOS 13 以降 |
+| Mac（Intel） | `Electron-Reversi-x.y.z-mac-x64.dmg` | macOS 13 以降 |
+| Linux | `electron-reversi_x.y.z_amd64.deb` | 64 ビット版（x86）の Ubuntu 22.04 以降か Debian 12 以降 |
+
+新しい版は、上書きでインストールできます。
+
+### Windows
+
+ダウンロードしたファイルを実行します。管理者権限は不要です。
+
+署名がないため、「Windows によって PC が保護されました」と表示されることがあります。そのときは「詳細情報」から「実行」を選びます。
+
+アンインストールは、Windows の設定の「アプリ」から行います。
+
+### Mac
+
+ダウンロードしたファイルを開き、Reversi を Applications フォルダーへドラッグします。
+
+Apple に登録した開発者の署名がないため、最初に開くときに macOS に止められます。一度開こうとしたあと、「システム設定」の「プライバシーとセキュリティ」を開き、下の方にある「このまま開く」を選びます。
+
+アンインストールは、アプリをゴミ箱に入れるだけです。
+
+### Linux
+
+```sh
+sudo apt install ./electron-reversi_x.y.z_amd64.deb
+```
+
+アプリの一覧か、`electron-reversi` コマンドで起動します。アンインストールは `sudo apt remove electron-reversi` です。
+
+### 記録の場所
+
+対局の記録は次の場所にあり、アンインストールしても残ります。
+
+- Windows: `%APPDATA%\Reversi`
+- Mac: `~/Library/Application Support/Reversi`
+- Linux: `~/.config/Reversi`
 
 ## ソースから動かす
 
@@ -53,7 +91,7 @@ npm start
 | `docs/main.js` | Electron の入口 |
 | `docs/local/` | このリポジトリだけのファイル。`engine.js` は `engine/` から作ります |
 | `engine/` | reversinodejs のゲームの処理を画面につなぐコード |
-| `installer/` | Windows のインストーラーの定義（Inno Setup） |
+| `app-build.js`、`installer/` | Windows・Mac・Linux 用の配布物の作成 |
 
 `docs/` のほかの画面のファイルを直すときは、reversigo 側を直します。
 
@@ -72,13 +110,13 @@ npm start
 | `npm test` | テスト |
 | `npm run coverage` | テストと、`docs/local/engine.js` のカバレッジの確認 |
 | `npm run lint` | 静的解析 |
-| `npm run build:win` | Windows 用のアプリを作る |
-| `npm run build:linux` | Linux 用のアプリを作る |
-| `npm run build:mac` | macOS 用のアプリを作る（ビルドと起動は未確認） |
+| `node app-build.js 1.2.3 win32 x64` | Windows 用のアプリを作る。インストーラーにするには Inno Setup が必要です |
+| `bash installer/linux.sh 1.2.3` | Linux 用のパッケージを作る |
+| `bash installer/mac.sh 1.2.3 arm64` | Mac 用のディスクイメージを作る。Mac が必要です。Intel 用は `x64` です |
 
 ほかのコマンドと開発の決まりは [CLAUDE.md](CLAUDE.md) にあります。変更は `develop` 向けの Pull Request で送ってください。脆弱性の報告方法は [SECURITY.md](SECURITY.md) にあります。
 
-`master` にマージすると、GitHub Pages に反映されます。インストーラーの試験に通ると、[Release](https://github.com/yuta-yoshinaga/electron_reversi/releases) も作られます。
+`master` にマージすると、GitHub Pages に反映されます。すべての配布物の試験に通ると、[Release](https://github.com/yuta-yoshinaga/electron_reversi/releases) も作られます。
 
 ## Privacy policy
 This program does not collect any data. Games and settings stay on your computer. It will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. If you select a color theme that uses web fonts, the program loads them from Google Fonts while that theme is selected ([Google privacy policy](https://policies.google.com/privacy)).

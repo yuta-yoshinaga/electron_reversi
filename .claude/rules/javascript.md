@@ -1,5 +1,5 @@
 ---
-globs: ["docs/local/*.js", "docs/main.js", "win-build.js", "engine/**/*.ts", "tests/**/*.js", "e2e/**/*.js"]
+globs: ["docs/local/*.js", "docs/main.js", "app-build.js", "engine/**/*.ts", "tests/**/*.js", "e2e/**/*.js"]
 ---
 # JavaScript Development Rules
 
