@@ -2,6 +2,8 @@
 param(
   [Parameter(Mandatory)] [string] $Installer,
   [Parameter(Mandatory)] [string] $Version,
+  [Parameter(Mandatory)] [string] $NextInstaller,
+  [Parameter(Mandatory)] [string] $NextVersion,
   [Parameter(Mandatory)] [string] $LogDir
 )
 $ErrorActionPreference = 'Stop'
@@ -13,6 +15,11 @@ $shortcuts = @(
   (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Electron Reversi.lnk')
 )
 New-Item -ItemType Directory -Force $LogDir | Out-Null
+$data = Join-Path $env:APPDATA 'Reversi'
+New-Item -ItemType Directory -Force $data | Out-Null
+# A window without test options would otherwise ask GitHub for a newer release and offer it.
+$state = @{ auto = $true; lastCheck = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() } | ConvertTo-Json -Compress
+[IO.File]::WriteAllText((Join-Path $data 'updates.json'), $state, [Text.UTF8Encoding]::new($false))
 
 function Assert($condition, $message) {
   if (-not $condition) { throw "FAILED: $message" }
@@ -25,8 +32,8 @@ function Entries {
   } | Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -like '*Electron Reversi*' })
 }
 # PowerShell does not wait for a GUI program by itself.
-function Run($file, $log, [switch] $MustFail) {
-  $process = Start-Process $file -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$LogDir\$log`""
+function Run($file, $log, [switch] $MustFail, [string[]] $Extra = @()) {
+  $process = Start-Process $file -PassThru -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$LogDir\$log`"") + $Extra)
   if (-not $process.WaitForExit(180000)) { $process.Kill(); throw "FAILED: $log did not end in 3 minutes" }
   Assert (($process.ExitCode -ne 0) -eq [bool] $MustFail) "$log exit code is $($process.ExitCode)"
 }
@@ -92,6 +99,30 @@ foreach ($i in 1..60) {
 }
 Assert (-not (Get-Process Reversi -ErrorAction SilentlyContinue)) 'the app ends when its window closes'
 
+# An open app must prevent the updater from replacing its files.
+$lock = [IO.File]::Open("$app\Reversi.exe", 'Open', 'Read', 'Read')
+try {
+  Run $NextInstaller 'update-while-open.log' -MustFail -Extra @('/UPDATE=1')
+  AssertInstalled
+} finally {
+  $lock.Dispose()
+}
+
+$env:REVERSI_UPDATE = (Get-Item $NextInstaller).FullName
+$env:REVERSI_UPDATE_VERSION = $NextVersion
+Push-Location (Join-Path $root 'e2e')
+try {
+  npx playwright test --project=electron --workers=1 update.spec.js
+  Assert ($LASTEXITCODE -eq 0) 'the installed app updates and resumes the game'
+} finally {
+  Pop-Location
+  Remove-Item Env:REVERSI_UPDATE -ErrorAction SilentlyContinue
+  Remove-Item Env:REVERSI_UPDATE_VERSION -ErrorAction SilentlyContinue
+}
+$entries = @(Entries)
+Assert ($entries.Count -eq 1) 'the update leaves one entry in the list of apps'
+Assert ($entries[0].DisplayVersion -eq $NextVersion) "the updated entry shows $NextVersion"
+
 # Windows can keep the exe locked for a moment after the app has ended. The uninstaller must wait for that.
 $lock = [IO.File]::Open("$app\Reversi.exe", 'Open', 'Read', 'Read')
 $release = Start-ThreadJob { Start-Sleep -Milliseconds 1500; ($using:lock).Dispose() }
@@ -105,4 +136,4 @@ foreach ($i in 1..60) {
   Start-Sleep -Milliseconds 500
 }
 Assert (-not $left) "the uninstaller removes everything ($left)"
-Assert (Test-Path "$env:APPDATA\Reversi") 'the saved games stay'
+Assert (@(Get-ChildItem -File "$data\Local Storage\leveldb" -ErrorAction SilentlyContinue).Count -gt 0) 'the saved games stay'

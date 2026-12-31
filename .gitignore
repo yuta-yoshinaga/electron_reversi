@@ -13,3 +13,5 @@ e2e/test-results/
 Reversi-darwin-arm64
 linux_installer
 mac_installer
+
+next_installer
