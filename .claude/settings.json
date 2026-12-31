@@ -39,6 +39,12 @@
             "command": "hook=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/.claude/hooks/commit-sanity.sh\"; if [ -f \"$hook\" ]; then bash \"$hook\"; else echo \"{}\"; fi",
             "timeout": 15,
             "statusMessage": "Checking commit content..."
+          },
+          {
+            "type": "command",
+            "command": "hook=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/.claude/hooks/npm-gate.sh\"; if [ -f \"$hook\" ]; then bash \"$hook\"; else echo \"{}\"; fi",
+            "timeout": 180,
+            "statusMessage": "Running npm checks..."
           }
         ]
       }

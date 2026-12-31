@@ -40,7 +40,10 @@ function refuses(reply, status, message) {
 function withFixedRandom(run) {
   const original = Math.random;
   let state = 1;
-  Math.random = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  Math.random = () => {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647;
+  };
   try { return run(); } finally { Math.random = original; }
 }
 
@@ -256,7 +259,7 @@ test('the transport answers local addresses only, later, and reports failures', 
   const send = (data) => {
     const transport = factory({ url: 'local:game' }, { data });
     let returned = false;
-    const done = new Promise((resolve) => transport.send({}, (status, text, responses) => resolve({ returned, status, responses })));
+    const done = new Promise((resolve) => transport.send({}, (status, _text, responses) => resolve({ returned, status, responses })));
     returned = true;
     return done;
   };

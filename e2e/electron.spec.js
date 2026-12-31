@@ -4,6 +4,7 @@ const { test, expect, _electron } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// biome-ignore lint/correctness/noEmptyPattern: Playwright accepts only an object pattern here.
 test('a game goes on after the app was closed', async ({}, testInfo) => {
   const problems = [];
   const built = process.env.REVERSI_APP;

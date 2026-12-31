@@ -1,1 +1,1 @@
-{"private":true,"scripts":{"test":"playwright test"},"devDependencies":{"@playwright/test":"1.66.1"}}
+{"private":true,"type":"commonjs","scripts":{"test":"playwright test"},"devDependencies":{"@playwright/test":"1.66.1"}}

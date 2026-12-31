@@ -1,0 +1,47 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "docs/local/*.js",
+      "!docs/local/engine.js",
+      "docs/main.js",
+      "win-build.js",
+      "engine/**",
+      "tests/**/*.js",
+      "e2e/*.js",
+      "biome.json",
+      "package.json"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      },
+      "includes": [
+        "engine/**"
+      ]
+    }
+  ]
+}

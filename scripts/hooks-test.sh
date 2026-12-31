@@ -2,7 +2,7 @@
 set -uo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 shopt -s nullglob
-files=("$root"/.claude/hooks/*.test.sh "$root"/.agents/hooks/*.test.sh)
+files=("$root"/.claude/hooks/*.test.sh "$root"/.claude/hooks/lib/*.test.sh "$root"/.agents/hooks/*.test.sh)
 if ((${#files[@]} == 0)); then echo 'hooks-test: no hook test scripts found' >&2; exit 1; fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

@@ -9,3 +9,4 @@ globs: ["docs/local/*.js", "docs/main.js", "win-build.js", "engine/**/*.ts", "te
 - Preserve the CRLF line endings in `docs/main.js`.
 - Keep tests deterministic. Fix `Math.random` when testing CPU play.
 - Follow TDD: write a failing test, make it pass, then refactor.
+- Do not add Biome rule exclusions; the only exceptions are `noExplicitAny` under `engine/` and the empty Playwright pattern.
