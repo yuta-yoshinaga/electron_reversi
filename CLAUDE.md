@@ -30,7 +30,7 @@ There are two browser test paths: `e2e/` runs this repository's specs against `d
 
 ## Git workflow
 
-Pull requests target `develop`. Merging into `master` publishes the Pages site and creates a GitHub Release (`.github/workflows/release-tag.yml`); the commit messages decide the version. Create the tag and release only after the installer tests pass. Renovate (`renovate.json`) opens dependency updates every Monday; a person merges them. Pushes, pull requests, and merges require the user's explicit instruction in that session.
+Pull requests target `develop`. Merging into `master` publishes the Pages site and creates a GitHub Release (`.github/workflows/release-tag.yml`); the commit messages decide the version. The workflow creates the tag and release only after the installer tests pass. Renovate (`renovate.json`) opens dependency updates every Monday; a person merges them. Pushes, pull requests, and merges require the user's explicit instruction in that session.
 
 ## Shared hooks
 

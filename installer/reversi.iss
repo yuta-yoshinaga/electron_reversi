@@ -48,3 +48,37 @@ Name: "{autodesktop}\Electron Reversi"; Filename: "{app}\Reversi.exe"; Tasks: de
 
 [Run]
 Filename: "{app}\Reversi.exe"; Description: "{cm:LaunchProgram,Electron Reversi}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// Prevent uninstall from removing files while the app is running.
+function InitializeUninstall(): Boolean;
+var
+  AppPath: string;
+  LockFile: TFileStream;
+  AppRunning: Boolean;
+begin
+  Result := True;
+  AppPath := ExpandConstant('{app}\Reversi.exe');
+  if not FileExists(AppPath) then
+    Exit;
+
+  repeat
+    AppRunning := False;
+    try
+      LockFile := TFileStream.Create(AppPath, fmOpenReadWrite or fmShareExclusive);
+      try
+      finally
+        LockFile.Free;
+      end;
+    except
+      AppRunning := True;
+    end;
+
+    if AppRunning then
+      if SuppressibleMsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['Electron Reversi']), mbError, MB_OKCANCEL, IDCANCEL) = IDCANCEL then
+      begin
+        Result := False;
+        Exit;
+      end;
+  until not AppRunning;
+end;

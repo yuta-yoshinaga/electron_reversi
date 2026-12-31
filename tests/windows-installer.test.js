@@ -43,5 +43,9 @@ test('a release is published only after its installer was tested', () => {
   assert.match(release, /immutableCreate: true/); // Uploads to a draft first.
   assert.match(release, /commit: \$\{\{ github\.sha \}\}/);
   assert.equal(release.match(/contents: write/g).length, 1);
+  // A re-run of an old run must not publish its old commit after a newer release.
+  const job = release.slice(release.indexOf('\n  release:'));
+  assert.ok(job.indexOf('commits/master') > 0 && job.indexOf('commits/master') < job.indexOf('release-action@'));
+  assert.match(job, /if: steps\.tip\.outputs\.current == 'true'\n\s+uses: ncipollo\/release-action@/);
   assert.match(read('.github/workflows/ci.yml'), /uses: \.\/\.github\/workflows\/windows-installer\.yml/);
 });

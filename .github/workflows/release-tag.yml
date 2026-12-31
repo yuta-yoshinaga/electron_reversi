@@ -41,12 +41,27 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Check whether this commit is still current
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)
+          if [[ "$tip" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::A newer run will release these commits."
+          fi
+      # Skip stale runs so a newer run owns the release.
+      - if: steps.tip.outputs.current == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-installer
       # Let the release create the tag after the installer has passed its tests.
-      # A tag created earlier could trigger downstream work for an untested release.
+      # An earlier tag makes a retry think there is nothing left to release after a failure.
       - name: Create a GitHub release
+        if: steps.tip.outputs.current == 'true'
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
         with:
           tag: ${{ needs.version.outputs.new_tag }}

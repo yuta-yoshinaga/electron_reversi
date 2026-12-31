@@ -25,10 +25,10 @@ function Entries {
   } | Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -like '*Electron Reversi*' })
 }
 # PowerShell does not wait for a GUI program by itself.
-function Run($file, $log) {
+function Run($file, $log, [switch] $MustFail) {
   $process = Start-Process $file -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$LogDir\$log`""
   if (-not $process.WaitForExit(180000)) { $process.Kill(); throw "FAILED: $log did not end in 3 minutes" }
-  Assert ($process.ExitCode -eq 0) "$log exit code is $($process.ExitCode)"
+  Assert (($process.ExitCode -ne 0) -eq [bool] $MustFail) "$log exit code is $($process.ExitCode)"
 }
 function Files($dir) {
   Get-ChildItem $dir -Recurse -File -Force | Where-Object { $_.Name -notlike 'unins*' } |
@@ -72,6 +72,21 @@ try {
   Assert ($LASTEXITCODE -eq 0) 'the installed app starts and plays'
 } finally { Pop-Location }
 
+# Windows cannot delete a running program, so the uninstaller must not start its work.
+$game = Start-Process "$app\Reversi.exe" -PassThru
+foreach ($i in 1..60) {
+  $game.Refresh()
+  if ($game.HasExited -or $game.MainWindowHandle -ne 0) { break }
+  Start-Sleep -Milliseconds 500
+}
+Assert (-not $game.HasExited -and $game.MainWindowHandle -ne 0) 'the app opens its window without test options'
+Run "$app\unins000.exe" 'uninstall-while-open.log' -MustFail
+Start-Sleep -Seconds 2
+AssertInstalled
+Assert (-not $game.HasExited) 'the open game goes on'
+$game.CloseMainWindow() | Out-Null
+Assert ($game.WaitForExit(30000)) 'the app ends when its window closes'
+
 Run "$app\unins000.exe" 'uninstall.log'
 # The uninstaller goes on in a copy of itself for a moment.
 $left = @()
@@ -81,3 +96,4 @@ foreach ($i in 1..60) {
   Start-Sleep -Milliseconds 500
 }
 Assert (-not $left) "the uninstaller removes everything ($left)"
+Assert (Test-Path "$env:APPDATA\Reversi") 'the saved games stay'
