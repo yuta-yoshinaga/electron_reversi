@@ -10,3 +10,12 @@ tests/golden.json -text
 *.sha256 text eol=lf
 *.manifest text eol=lf
 scripts/*.conf text eol=lf
+
+# The language bar of GitHub: leave out the agent hooks, and count the app, which is not documentation although it is in docs/.
+.agents/** linguist-vendored
+.claude/** linguist-vendored
+docs/main.js -linguist-documentation
+docs/index.html -linguist-documentation
+docs/css/style.css -linguist-documentation
+docs/js/func.js -linguist-documentation
+docs/js/markup.js -linguist-documentation
