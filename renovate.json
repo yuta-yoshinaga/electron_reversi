@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "baseBranchPatterns": [
+    "develop"
+  ],
+  "timezone": "Asia/Tokyo",
+  "schedule": [
+    "* 0-8 * * 1"
+  ],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "description": "Group small updates to reduce pull requests",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest"
+      ],
+      "groupName": "non-major updates",
+      "groupSlug": "non-major"
+    },
+    {
+      "description": "These run only on a production release, so no PR check tries them",
+      "matchDepNames": [
+        "mathieudutour/github-tag-action",
+        "ncipollo/release-action"
+      ],
+      "groupName": "release actions",
+      "groupSlug": "release-actions"
+    }
+  ]
+}

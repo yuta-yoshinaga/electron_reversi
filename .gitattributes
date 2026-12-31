@@ -1,0 +1,10 @@
+# The app keeps the bytes it was committed with, in part CRLF: scripts/min-js.sha256
+# records the hashes of docs/js, so a conversion on checkout would break the check.
+docs/** -text
+
+# These break with CRLF line endings.
+*.sh text eol=lf
+*.py text eol=lf
+*.sha256 text eol=lf
+*.manifest text eol=lf
+scripts/*.conf text eol=lf
