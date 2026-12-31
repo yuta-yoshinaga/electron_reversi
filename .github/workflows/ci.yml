@@ -23,6 +23,18 @@ jobs:
       - run: bash scripts/shared-hooks.sh check
       - run: bash scripts/hooks-test.sh
 
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+
   javascript-tests:
     name: JavaScript Tests
     runs-on: ubuntu-latest
@@ -31,11 +43,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: .node-version
       - name: Run the tests
+        shell: bash
         run: |
           shopt -s failglob  # without it, no matching file means no tests and a green job
-          node --test tests/*.test.js
+          : tests/*.test.js
+          npm run coverage | tee "$RUNNER_TEMP/coverage"
+          grep -q 'engine\.js *|' "$RUNNER_TEMP/coverage"  # a file that no test loads counts as 100 %
 
   shared-page:
     name: Shared Page
@@ -45,7 +60,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: .node-version
       - run: bash scripts/shared-page.sh check
       - run: bash scripts/build-engine.sh check
 
@@ -61,7 +76,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: .node-version
       - working-directory: e2e
         run: npm ci
       - working-directory: e2e
@@ -78,7 +93,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: .node-version
       - run: npm ci
       - run: npx install-electron
       - working-directory: e2e
