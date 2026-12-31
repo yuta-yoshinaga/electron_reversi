@@ -31,7 +31,7 @@ test('an update finds the installed app: the id never changes', () => {
 });
 
 test('the installer script is ASCII, so no tool can misread its encoding', () => {
-  assert.doesNotMatch(read('installer/reversi.iss'), /[^\x00-\x7f]/);
+  assert.deepEqual([...read('installer/reversi.iss')].filter((character) => character.codePointAt(0) > 127), []);
 });
 
 test('a release is published only after its installer was tested', () => {

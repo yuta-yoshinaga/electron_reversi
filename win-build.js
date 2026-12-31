@@ -30,7 +30,7 @@ if (require.main === module) {
     try {
         const { packager } = require("@electron/packager");
         packager(options(version)).then((appPaths) => {
-            console.log("Done: " + appPaths);
+            console.log(`Done: ${appPaths}`);
         }).catch((err) => {
             console.error(err);
             process.exitCode = 1;

@@ -32,6 +32,16 @@
       "groupSlug": "non-major"
     },
     {
+      "description": "Renovate itself must write the lock file with npm 11, like CI does",
+      "matchManagers": [
+        "renovate-config"
+      ],
+      "matchDepNames": [
+        "npm"
+      ],
+      "enabled": false
+    },
+    {
       "description": "These run only on a production release, so no PR check tries them",
       "matchDepNames": [
         "mathieudutour/github-tag-action",
@@ -54,5 +64,8 @@
       "depNameTemplate": "esbuild",
       "datasourceTemplate": "npm"
     }
-  ]
+  ],
+  "constraints": {
+    "npm": "^11.0.0"
+  }
 }

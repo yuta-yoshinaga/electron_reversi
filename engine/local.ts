@@ -74,7 +74,7 @@ const isReadable = (code: any): boolean => {
 };
 const answer = (data: any, store: StorageLike): { status: number; body: any } => {
   try {
-    const func = data && data.func;
+    const func = data?.func;
     if (!["setSetting", "resume", "reset", "redraw", "undo", "reversiPlay"].includes(func)) return { status: 200, body: EMPTY };
     let setting: any = null;
     if (func === "setSetting" || func === "resume") {

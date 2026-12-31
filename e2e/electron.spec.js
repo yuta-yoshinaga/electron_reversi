@@ -4,6 +4,7 @@ const { test, expect, _electron } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// biome-ignore lint/correctness/noEmptyPattern: Playwright accepts only an object pattern here.
 test('a game goes on after the app was closed', async ({}, testInfo) => {
   const problems = [];
   const built = process.env.REVERSI_APP;
@@ -17,7 +18,9 @@ test('a game goes on after the app was closed', async ({}, testInfo) => {
       args: [...(process.env.CI ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, `--log-net-log=${netLog}`, ...(built ? [] : [docs])],
     });
     const page = await app.firstWindow();
-    await page.waitForLoadState('load'); // The reload below would cancel requests, which counts as a problem.
+    // The reload below would cancel requests, which counts as a problem. The page asks for the theme after its load event.
+    await page.waitForLoadState('load');
+    await page.waitForFunction(() => document.querySelector('link[href*="/css/theme/"]')?.sheet);
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('request', (request) => { if (!request.url().startsWith('file:')) problems.push(request.url()); });
     page.on('requestfailed', (request) => problems.push(`failed: ${request.url()}`));
