@@ -90,3 +90,9 @@ jobs:
           node win-build.js
           test -f Reversi-win32-x64/Reversi.exe
           test -f Reversi-win32-x64/resources/app/local/engine.js
+
+  windows-installer:
+    name: Windows Installer
+    uses: ./.github/workflows/windows-installer.yml
+    with:
+      version: "0.0.1"
