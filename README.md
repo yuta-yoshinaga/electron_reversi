@@ -4,6 +4,8 @@
 ## Description
 リバーシのアルゴリズムをJavaScriptで実装したプロジェクトです。
 
+画面は[reversigo](https://github.com/yuta-yoshinaga/reversigo)と共通で、ゲームの処理は[reversinodejs](https://github.com/yuta-yoshinaga/reversinodejs)から作ったファイルが手元で行います。サーバーは使わず、対局と設定はブラウザーのlocalStorageに保存します。
+
 ## Usage
 ### Install
 ```sh

@@ -14,16 +14,12 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
-    icon: path.join(__dirname, 'images/icon-sm.png'),
+    icon: path.join(__dirname, 'local/icon-sm.png'),
   });
 
   // メインウィンドウに表示するURLを指定します
   // （今回はmain.jsと同じディレクトリのindex.html）
-  mainWindow.loadURL(url.format({
-    pathname: path.join(__dirname, 'index.html'),
-    protocol: 'file:',
-    slashes: true,
-  }));
+  mainWindow.loadURL(url.pathToFileURL(path.join(__dirname, 'index.html')).href);
 
   // デベロッパーツールの起動
   //mainWindow.webContents.openDevTools();

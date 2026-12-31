@@ -1,0 +1,2 @@
+const { defineConfig, devices } = require('@playwright/test');
+module.exports = defineConfig({ fullyParallel: true, forbidOnly: !!process.env.CI, timeout: 30000, reporter: 'list', use: { trace: 'retain-on-failure' }, projects: [{ name: 'electron', testMatch: 'electron.spec.js' }, { name: 'chromium', testIgnore: 'electron.spec.js', use: { ...devices['Desktop Chrome'] } }, { name: 'webkit', testIgnore: 'electron.spec.js', use: { ...devices['Desktop Safari'] } }] });

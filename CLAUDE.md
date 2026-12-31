@@ -2,44 +2,35 @@
 
 ## Overview
 
-A Reversi game in plain JavaScript. `docs/` is both the Electron app and the site that GitHub Pages publishes from `master`. There is no root `package.json` and there are no npm dependencies.
+`docs/` is the Electron app and GitHub Pages site. The shared game screen comes from reversigo; local game logic is built from reversinodejs for browser use. Games and settings are stored in `localStorage`.
 
 ## Commands
 
 - `node --test tests/*.test.js`
-- `bash scripts/minify.sh <name>`
 - `bash scripts/hooks-test.sh`
 - `bash scripts/shared-hooks.sh check`
+- `bash scripts/shared-page.sh check`
+- `bash scripts/build-engine.sh check`
+- `npm ci && npx install-electron && npm start` (Electron)
+- `(cd e2e && npm ci && npx playwright install --only-shell chromium webkit && npm test)`
+- `bash scripts/shared-e2e.sh [playwright arguments]`
 - `bash .claude/receipt-check.sh`
 
-Required tools: Node.js 26, jq, python3, and curl. Electron builds (`win-build.bat`, `linux-build.bat`, `mac-build.bat`, with globally installed `electron-packager` and Electron 1.4.15) and `gulp create_windows_installer` do not run in CI and are not checked by this harness.
+## Shared page and engine
 
-## Architecture
+Do not edit the shared screen files in `docs/` by hand. Change them in reversigo and sync the release with `scripts/shared-page.sh sync <tag>`. The sync replaces shared JavaScript, CSS, images, fonts, `index.html` and `manifest.json`; local additions belong in `docs/local/` so sync keeps them.
 
-`docs/index.html` loads the `.min.js` files, never the `.js` files. The project's own scripts in `docs/js/` are below; the others (bootstrap, jquery, npm.js) are vendored.
+`engine/local.ts` adapts reversinodejs game processing to the page's local AJAX transport. `engine/buffer.ts` supplies UTF-8 byte length to settings validation. `scripts/build-engine.sh sync <SHA>` pins the source commit in `scripts/engine.version`, builds `docs/local/engine.js`, and copies `tests/golden.json`. `check` regenerates both and compares them.
 
-- `Reversi.js` implements the board, the move rules, and the position analysis (`AnalysisReversi`).
-- `ReversiAnz.js` is the record that holds the analysis result of one square.
-- `ReversiHistory.js` is the record of one move: its color and point.
-- `ReversiPlay.js` controls turns, passes, the CPU's moves, and the end of a game.
-- `ReversiPoint.js` represents a board coordinate.
-- `ReversiSetting.js` stores game and display settings.
-- `func.js` connects game state to the page UI.
-- `docs/main.js` is the Electron entry point.
+The root `package.json` pins Electron and its packager; `docs/package.json` is the manifest of the app. `win-build.js` and the `*-build.bat` files build the apps. The `electron` project of the tests in `e2e/` needs `npm ci && npx install-electron` in the root first, because `npm ci` does not install the Electron binary. `Setup/` still lists the files of the old app and needs to be made again in Visual Studio.
 
-## Editing the game scripts
+There are two browser test paths: `e2e/` runs this repository's specs against `docs/`; `scripts/shared-e2e.sh` runs reversigo's shared specs against the local engine.
 
-Edit `docs/js/<name>.js`, run `bash scripts/minify.sh <name>`, and commit the source, the `.min.js`, and `scripts/min-js.sha256` together. Without the second step the page keeps the old behavior; `tests/min-js.test.js` fails until it is done. Do not edit `.min.js` by hand.
-
-The `.js` files were compiled from TypeScript, but the `.ts` sources are not in this repository, so edit the `.js` directly. `minify.sh` downloads a pinned uglify-js through npx. The first run on `ReversiPlay` or `func` also changes variable names and the grouping of expressions, because an unknown version made the current files.
-
-## Testing
-
-`tests/game.test.js` runs the same checks against each `.js` and `.min.js` pair. `Math.random` uses a fixed seed and `setTimeout` uses a fake clock. `func.js` and `main.js` need the DOM or Electron, so they have no unit tests. After changing `func.js`, open `docs/index.html` in a browser and check it. The page does not load `main.js`: after changing it, start the app with Electron (`electron docs`), or report that it was not verified.
+`tests/engine.test.js` checks the built `docs/local/engine.js`: it replays the recorded games of reversinodejs and checks the stored game. After changing `engine/`, run `scripts/build-engine.sh sync` with the SHA in `scripts/engine.version`, or the tests check the old file.
 
 ## Git workflow
 
-Pull requests target `develop`. Merging into `master` publishes the Pages site and creates a tag and GitHub Release (`.github/workflows/release-tag.yml`); the commit messages decide the version. Renovate (`renovate.json`) opens the updates of the pinned actions every Monday; a person merges them. No check on a pull request tries the "release actions" group. Pushes, pull requests, and merges require the user's explicit instruction in that session.
+Pull requests target `develop`. Merging into `master` publishes the Pages site and creates a tag and GitHub Release (`.github/workflows/release-tag.yml`); the commit messages decide the version. Renovate (`renovate.json`) opens dependency updates every Monday; a person merges them. Pushes, pull requests, and merges require the user's explicit instruction in that session.
 
 ## Shared hooks
 

@@ -1,3 +1,4 @@
+Reversi-darwin-x64
 Reversi-linux-x64
 Reversi-win32-x64
 windows_installer
@@ -6,3 +7,5 @@ Debug
 node_modules/
 __pycache__/
 .claude/settings.local.json
+e2e/node_modules/
+e2e/test-results/

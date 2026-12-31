@@ -36,3 +36,57 @@ jobs:
         run: |
           shopt -s failglob  # without it, no matching file means no tests and a green job
           node --test tests/*.test.js
+
+  shared-page:
+    name: Shared Page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: bash scripts/shared-page.sh check
+      - run: bash scripts/build-engine.sh check
+
+  browser-tests:
+    name: Browser Tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - working-directory: e2e
+        run: npm ci
+      - working-directory: e2e
+        run: npx playwright install --with-deps --only-shell chromium webkit
+      - working-directory: e2e
+        run: npm test -- --project=${{ matrix.browser }}
+      - run: bash scripts/shared-e2e.sh --project=${{ matrix.browser }}
+
+  electron:
+    name: Electron
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npx install-electron
+      - working-directory: e2e
+        run: npm ci
+      - working-directory: e2e
+        run: xvfb-run -a npm test -- --project=electron
+      - name: Build the Windows app
+        run: |
+          node win-build.js
+          test -f Reversi-win32-x64/Reversi.exe
+          test -f Reversi-win32-x64/resources/app/local/engine.js
