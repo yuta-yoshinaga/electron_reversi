@@ -196,6 +196,27 @@ for (const suffix of ['.js', '.min.js']) {
   });
 }
 
+for (const suffix of ['.js', '.min.js']) {
+  test(`${suffix}: the theme name reaches the page only as an attribute`, () => {
+    const { context } = load(suffix);
+    const calls = [];
+    const element = { ready() {}, load() {}, remove() {}, appendTo(parent) { calls.push(['appendTo', parent]); } };
+    context.$ = Object.assign((...args) => { calls.push(args); return element; }, context.$);
+    context.window = {};
+    context.document = {};
+    context.localStorage = {};
+    vm.runInContext(fs.readFileSync(path.join(JS_DIR, `func${suffix}`), 'utf8'), context);
+    calls.length = 0;
+    const theme = '"><script>alert(1)</script>';
+    context.applyTheme(theme);
+    assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+      ['#themeCss'],
+      ['<link>', { id: 'themeCss', rel: 'stylesheet', media: 'screen', href: `./css/theme/${theme}/bootstrap.min.css` }],
+      ['appendTo', 'head'],
+    ]);
+  });
+}
+
 test('.js and .min.js draw the same games', () => {
   assert.equal(GAMES.length, 12);
   for (const game of GAMES) {

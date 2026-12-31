@@ -35,7 +35,7 @@ The `.js` files were compiled from TypeScript, but the `.ts` sources are not in 
 
 ## Testing
 
-`tests/game.test.js` runs the same checks against each `.js` and `.min.js` pair. `Math.random` uses a fixed seed and `setTimeout` uses a fake clock. `func.js` and `main.js` need the DOM or Electron, so they have no unit tests. After changing `func.js`, open `docs/index.html` in a browser and check it. The page does not load `main.js`: after changing it, start the app with Electron (`electron docs`), or report that it was not verified.
+`tests/game.test.js` runs the same checks against each `.js` and `.min.js` pair. `Math.random` uses a fixed seed and `setTimeout` uses a fake clock. `func.js` and `main.js` need the DOM or Electron, so they have no unit tests, except for `applyTheme` in `func.js`. After changing `func.js`, open `docs/index.html` in a browser and check it. The page does not load `main.js`: after changing it, start the app with Electron (`electron docs`), or report that it was not verified.
 
 ## Git workflow
 

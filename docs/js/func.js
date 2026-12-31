@@ -88,11 +88,8 @@ $(document).ready(function () {
             reversiSetting.mMasuCnt = DEF_MASU_CNT_16_VAL;
         }
 
-        var oldTheme = reversiSetting.mTheme;
         reversiSetting.mTheme = $("#mTheme .active input").val();
-        $('head link[href=".\/css\/theme\/' + oldTheme + '\/bootstrap.min.css"]').remove();
-        var addEle = '<link href=".\/css\/theme\/' + reversiSetting.mTheme + '\/bootstrap.min.css" rel="stylesheet" media="screen">';
-        $('head').append(addEle);
+        applyTheme(reversiSetting.mTheme);
 
         reversiSetting.mPlayerColor1 = $('#mPlayerColor1 input').val();
         reversiSetting.mPlayerColor2 = $('#mPlayerColor2 input').val();
@@ -213,10 +210,18 @@ function set_menu_ui() {
     ele = $('#mBackGroundColor input').minicolors('value',reversiSetting.mBackGroundColor);
     ele = $('#mBorderColor input').attr('value',reversiSetting.mBorderColor);
     ele = $('#mBorderColor input').minicolors('value',reversiSetting.mBorderColor);
-    var oldTheme = reversiSetting.mTheme;
-    $('head link[href=".\/css\/theme\/' + oldTheme + '\/bootstrap.min.css"]').remove();
-    var addEle = '<link href=".\/css\/theme\/' + reversiSetting.mTheme + '\/bootstrap.min.css" rel="stylesheet" media="screen">';
-    $('head').append(addEle);
+    applyTheme(reversiSetting.mTheme);
+}
+
+function applyTheme(theme) {
+    // テーマ名はHTMLに連結せず、属性として渡す
+    $('#themeCss').remove();
+    $('<link>', {
+        id: 'themeCss',
+        rel: 'stylesheet',
+        media: 'screen',
+        href: './css/theme/' + theme + '/bootstrap.min.css'
+    }).appendTo('head');
 }
 
 function set_masu_size_squer() {
