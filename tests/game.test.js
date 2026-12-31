@@ -199,21 +199,44 @@ for (const suffix of ['.js', '.min.js']) {
 for (const suffix of ['.js', '.min.js']) {
   test(`${suffix}: the theme name reaches the page only as an attribute`, () => {
     const { context } = load(suffix);
-    const calls = [];
-    const element = { ready() {}, load() {}, remove() {}, appendTo(parent) { calls.push(['appendTo', parent]); } };
-    context.$ = Object.assign((...args) => { calls.push(args); return element; }, context.$);
+    const theme = '"><script>alert(1)</script>';
+    const link = { id: 'themeCss', rel: 'stylesheet', media: 'screen', href: `./css/theme/${theme}/bootstrap.min.css` };
+    const handlers = {};
+    let strings = [];
+    let links = [];
+    // A jQuery stand-in: every method returns the element, and all string arguments are kept.
+    const query = (...args) => {
+      const [selector, attributes] = args;
+      strings.push(...args.filter((arg) => typeof arg === 'string'));
+      if (selector === '<link>') links.push({ ...attributes });
+      const element = new Proxy({}, {
+        get: (_, method) => (...params) => {
+          strings.push(...params.filter((param) => typeof param === 'string'));
+          if (method === 'ready') params[0]();
+          if (method === 'on') handlers[`${selector} ${params[1]}`] = params.at(-1);
+          if (method === 'val') return selector.startsWith('#mTheme') ? theme : '#00ff00';
+          if (['width', 'height'].includes(method) && params.length === 0) return 800;
+          return element;
+        },
+      });
+      return element;
+    };
+    context.$ = context.jQuery = Object.assign(query, context.$);
     context.window = {};
     context.document = {};
-    context.localStorage = {};
+    context.console = { log() {} };
+    const stored = JSON.stringify({ ...new context.ReversiSetting(), mTheme: theme });
+    context.localStorage = { getItem: () => stored, setItem() {} };
+    const check = (step) => {
+      assert.deepEqual(links, [link], step);
+      assert.deepEqual(strings.filter((text) => text.includes(theme) && text.trimStart().startsWith('<')), [], step);
+      strings = [];
+      links = [];
+    };
     vm.runInContext(fs.readFileSync(path.join(JS_DIR, `func${suffix}`), 'utf8'), context);
-    calls.length = 0;
-    const theme = '"><script>alert(1)</script>';
-    context.applyTheme(theme);
-    assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
-      ['#themeCss'],
-      ['<link>', { id: 'themeCss', rel: 'stylesheet', media: 'screen', href: `./css/theme/${theme}/bootstrap.min.css` }],
-      ['appendTo', 'head'],
-    ]);
+    check('the stored setting on load');
+    handlers['#appMenuModal .btn-primary']();
+    check('the apply button');
   });
 }
 
