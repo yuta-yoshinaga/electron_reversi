@@ -3,3 +3,6 @@ Reversi-win32-x64
 windows_installer
 Release
 Debug
+node_modules/
+__pycache__/
+.claude/settings.local.json
