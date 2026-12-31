@@ -85,7 +85,12 @@ Start-Sleep -Seconds 2
 AssertInstalled
 Assert (-not $game.HasExited) 'the open game goes on'
 $game.CloseMainWindow() | Out-Null
-Assert ($game.WaitForExit(30000)) 'the app ends when its window closes'
+# The helper processes of Electron use the same exe and end a moment after the main one.
+foreach ($i in 1..60) {
+  if (-not (Get-Process Reversi -ErrorAction SilentlyContinue)) { break }
+  Start-Sleep -Milliseconds 500
+}
+Assert (-not (Get-Process Reversi -ErrorAction SilentlyContinue)) 'the app ends when its window closes'
 
 Run "$app\unins000.exe" 'uninstall.log'
 # The uninstaller goes on in a copy of itself for a moment.
