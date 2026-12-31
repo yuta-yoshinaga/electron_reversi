@@ -51,34 +51,44 @@ Filename: "{app}\Reversi.exe"; Description: "{cm:LaunchProgram,Electron Reversi}
 
 [Code]
 // Prevent uninstall from removing files while the app is running.
-function InitializeUninstall(): Boolean;
+// Windows may release the executable lock shortly after the app exits.
+function IsAppLocked(AppPath: string): Boolean;
 var
-  AppPath: string;
   LockFile: TFileStream;
-  AppRunning: Boolean;
+  Retry: Integer;
 begin
-  Result := True;
-  AppPath := ExpandConstant('{app}\Reversi.exe');
-  if not FileExists(AppPath) then
-    Exit;
-
-  repeat
-    AppRunning := False;
+  for Retry := 0 to 12 do
+  begin
     try
       LockFile := TFileStream.Create(AppPath, fmOpenReadWrite or fmShareExclusive);
       try
       finally
         LockFile.Free;
       end;
+      Result := False;
+      Exit;
     except
-      AppRunning := True;
+      Result := True;
     end;
 
-    if AppRunning then
-      if SuppressibleMsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['Electron Reversi']), mbError, MB_OKCANCEL, IDCANCEL) = IDCANCEL then
-      begin
-        Result := False;
-        Exit;
-      end;
-  until not AppRunning;
+    if Retry < 12 then
+      Sleep(250);
+  end;
+end;
+
+function InitializeUninstall(): Boolean;
+var
+  AppPath: string;
+begin
+  Result := True;
+  AppPath := ExpandConstant('{app}\Reversi.exe');
+  if not FileExists(AppPath) then
+    Exit;
+
+  while IsAppLocked(AppPath) do
+    if SuppressibleMsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['Electron Reversi']), mbError, MB_OKCANCEL, IDCANCEL) = IDCANCEL then
+    begin
+      Result := False;
+      Exit;
+    end;
 end;
