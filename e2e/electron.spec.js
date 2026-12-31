@@ -9,11 +9,12 @@ test('a game goes on after the app was closed', async ({}, testInfo) => {
   const built = process.env.REVERSI_APP;
   const docs = testInfo.outputPath('リバーシ %20 #1'); // The app may be in any folder.
   if (!built) fs.cpSync(path.join(__dirname, '..', 'docs'), docs, { recursive: true });
+  const netLog = testInfo.outputPath('net-log.json');
   async function launch() {
     const app = await _electron.launch({
       executablePath: built || require('../node_modules/electron'),
       // The sandbox of Chromium needs rights that CI does not have.
-      args: [...(process.env.CI ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, ...(built ? [] : [docs])],
+      args: [...(process.env.CI ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, `--log-net-log=${netLog}`, ...(built ? [] : [docs])],
     });
     const page = await app.firstWindow();
     await page.waitForLoadState('load'); // The reload below would cancel requests, which counts as a problem.
@@ -34,6 +35,10 @@ test('a game goes on after the app was closed', async ({}, testInfo) => {
   await expect(score(first)).toHaveText('プレイヤー1 = 3 プレイヤー2 = 3', { timeout: 15_000 }); // The CPU has answered.
   await expect(first.page.locator('.reversi_field')).toHaveAttribute('data-busy', 'false');
   await first.app.close();
+  // The page events above do not show what Electron itself requests, such as its spelling dictionaries.
+  const log = fs.readFileSync(netLog, 'utf8');
+  expect(log).toContain('"constants"');
+  expect([...new Set(log.match(/"url":"(?:https?|wss?):[^"]+/g))]).toEqual([]);
 
   const second = await launch();
   await expect(score(second)).toHaveText('プレイヤー1 = 3 プレイヤー2 = 3');
