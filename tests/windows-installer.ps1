@@ -92,7 +92,11 @@ foreach ($i in 1..60) {
 }
 Assert (-not (Get-Process Reversi -ErrorAction SilentlyContinue)) 'the app ends when its window closes'
 
+# Windows can keep the exe locked for a moment after the app has ended. The uninstaller must wait for that.
+$lock = [IO.File]::Open("$app\Reversi.exe", 'Open', 'Read', 'Read')
+$release = Start-ThreadJob { Start-Sleep -Milliseconds 1500; ($using:lock).Dispose() }
 Run "$app\unins000.exe" 'uninstall.log'
+$release | Receive-Job -Wait -AutoRemoveJob
 # The uninstaller goes on in a copy of itself for a moment.
 $left = @()
 foreach ($i in 1..60) {
