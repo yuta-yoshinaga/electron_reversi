@@ -61,6 +61,10 @@ sudo apt install ./electron-reversi_x.y.z_amd64.deb
 
 アプリの一覧か、`electron-reversi` コマンドで起動します。アンインストールは `sudo apt remove electron-reversi` です。
 
+### 更新
+
+アプリは起動時に 1 日 1 回まで、新しい版があるかを GitHub に確認します。確認できなかったときは、次の起動時にもう一度確認します。対局や設定は送りません。メニューの「更新」から、今すぐ確認することも、起動時の確認を止めることもできます。Windows では利用者が「更新する」を選んだときだけ GitHub からインストーラーをダウンロードします。Mac と Linux では選ぶと GitHub のリリースページを開きます。ブラウザ版は更新を確認しません。この機能がない 2.2.0 以前のアプリは、手動で新しい版を入れてください。
+
 ### 記録の場所
 
 対局の記録は次の場所にあり、アンインストールしても残ります。
@@ -88,6 +92,7 @@ npm start
 | 場所 | 役割 |
 |---|---|
 | `docs/` | アプリ本体。GitHub Pages でも同じものを公開します |
+| `docs/local/updater.js` | アプリの更新確認と Windows の更新 |
 | `docs/main.js` | Electron の入口 |
 | `docs/local/` | このリポジトリだけのファイル。`engine.js` は `engine/` から作ります |
 | `engine/` | reversinodejs のゲームの処理を画面につなぐコード |
@@ -119,9 +124,9 @@ npm start
 `master` にマージすると、GitHub Pages に反映されます。すべての配布物の試験に通ると、[Release](https://github.com/yuta-yoshinaga/electron_reversi/releases) も作られます。
 
 ## Privacy policy
-This program does not collect any data. Games and settings stay on your computer. It will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. If you select a color theme that uses web fonts, the program loads them from Google Fonts while that theme is selected ([Google privacy policy](https://policies.google.com/privacy)).
+Games and settings stay on your computer and are not sent. The installed app connects to GitHub to check for a new version at most once a day when it starts; if a check fails, it tries again at the next start. It also connects when you choose “更新を確認” (check for updates) in the “更新” (Update) menu, where you can turn off the check at the start. On Windows, the app downloads an installer from GitHub only when you choose “更新する” (update). The browser version does not check for updates. If you select a color theme that uses web fonts, the program loads them from Google Fonts while that theme is selected ([Google privacy policy](https://policies.google.com/privacy)).
 
-このアプリはデータを集めません。Web フォントを使うテーマを選んだときだけ、Google Fonts に接続します。
+対局や設定は PC に保存し、送信しません。インストールしたアプリは起動時に 1 日 1 回まで、新しい版があるかを GitHub に確認します。確認できなかったときは、次の起動時にもう一度確認します。メニューの「更新を確認」を選んだときも GitHub に接続します。起動時の確認は、メニューの「更新」から止められます。Windows では利用者が「更新する」を選んだときだけ GitHub からインストーラーをダウンロードします。ブラウザ版は更新を確認しません。Web フォントを使うテーマを選んだときは Google Fonts に接続します。
 
 ## License
 
