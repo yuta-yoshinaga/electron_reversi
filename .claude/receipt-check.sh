@@ -8,7 +8,7 @@ if (($# > 1)) || [[ $mode != quick && $mode != full && $mode != auto ]]; then
   exit 2
 fi
 
-for file in "$root/docs/local/engine.js" "$root/docs/main.js" "$root"/e2e/*.js "$root"/tests/*.test.js; do
+for file in "$root/docs/local/engine.js" "$root/docs/main.js" "$root/win-build.js" "$root"/e2e/*.js "$root"/tests/*.test.js; do
   node --check "$file" || exit 1
 done
 [[ $mode == quick ]] && exit 0
