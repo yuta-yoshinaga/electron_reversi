@@ -1,17 +1,19 @@
 // Starts docs/ in the Electron of package.json, as `npm start` does.
+// With REVERSI_APP, starts that built app instead and expects REVERSI_VERSION.
 const { test, expect, _electron } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
 test('a game goes on after the app was closed', async ({}, testInfo) => {
   const problems = [];
+  const built = process.env.REVERSI_APP;
   const docs = testInfo.outputPath('リバーシ %20 #1'); // The app may be in any folder.
-  fs.cpSync(path.join(__dirname, '..', 'docs'), docs, { recursive: true });
+  if (!built) fs.cpSync(path.join(__dirname, '..', 'docs'), docs, { recursive: true });
   async function launch() {
     const app = await _electron.launch({
-      executablePath: require('../node_modules/electron'),
+      executablePath: built || require('../node_modules/electron'),
       // The sandbox of Chromium needs rights that CI does not have.
-      args: [...(process.env.CI ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, docs],
+      args: [...(process.env.CI ? ['--no-sandbox'] : []), `--user-data-dir=${testInfo.outputPath('profile')}`, ...(built ? [] : [docs])],
     });
     const page = await app.firstWindow();
     await page.waitForLoadState('load'); // The reload below would cancel requests, which counts as a problem.
@@ -25,6 +27,7 @@ test('a game goes on after the app was closed', async ({}, testInfo) => {
   const score = ({ page }) => page.locator('.cur_sts_msg');
 
   const first = await launch();
+  if (built) expect(await first.app.evaluate(({ app }) => app.getVersion())).toBe(process.env.REVERSI_VERSION);
   await expect(score(first)).toHaveText('プレイヤー1 = 2 プレイヤー2 = 2');
   expect(await first.page.evaluate(() => typeof require)).toBe('undefined');
   await first.page.locator('.square-wrapper[data-y="2"][data-x="4"]').click();
