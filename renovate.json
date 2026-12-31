@@ -30,6 +30,15 @@
       ],
       "groupName": "non-major updates",
       "groupSlug": "non-major"
+    },
+    {
+      "description": "These run only on a production release, so no PR check tries them",
+      "matchDepNames": [
+        "mathieudutour/github-tag-action",
+        "ncipollo/release-action"
+      ],
+      "groupName": "release actions",
+      "groupSlug": "release-actions"
     }
   ]
 }

@@ -39,7 +39,7 @@ The `.js` files were compiled from TypeScript, but the `.ts` sources are not in 
 
 ## Git workflow
 
-Pull requests target `develop`. Merging into `master` publishes the Pages site. Renovate (`renovate.json`) opens the updates of the pinned actions every Monday; a person merges them. Pushes, pull requests, and merges require the user's explicit instruction in that session.
+Pull requests target `develop`. Merging into `master` publishes the Pages site and creates a tag and GitHub Release (`.github/workflows/release-tag.yml`); the commit messages decide the version. Renovate (`renovate.json`) opens the updates of the pinned actions every Monday; a person merges them. No check on a pull request tries the "release actions" group. Pushes, pull requests, and merges require the user's explicit instruction in that session.
 
 ## Shared hooks
 
