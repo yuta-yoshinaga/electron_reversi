@@ -5,6 +5,8 @@ const BrowserWindow = electron.BrowserWindow;
 
 const path = require('node:path');
 const url = require('node:url');
+const { spawn } = require('node:child_process');
+const { createUpdater } = require('./local/updater.js');
 
 // メインウィンドウ
 let mainWindow;
@@ -33,7 +35,19 @@ function createWindow() {
 }
 
 //  初期化が完了した時の処理
-app.on('ready', createWindow);
+app.on('ready', () => {
+  createWindow();
+  // 配布したアプリだけが、新しい版を確認する
+  if (app.isPackaged) {
+    const updater = createUpdater({
+      app, dialog: electron.dialog, shell: electron.shell,
+      fetch: (u, o) => electron.net.fetch(u, o), spawn,
+      getWindow: () => mainWindow, platform: process.platform, now: Date.now,
+    });
+    electron.Menu.setApplicationMenu(electron.Menu.buildFromTemplate(updater.menu()));
+    updater.start();
+  }
+});
 
 // 全てのウィンドウが閉じたときの処理
 app.on('window-all-closed', () => {

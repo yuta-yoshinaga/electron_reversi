@@ -51,6 +51,7 @@ jobs:
           : tests/*.test.js
           npm run coverage | tee "$RUNNER_TEMP/coverage"
           grep -q 'engine\.js *|' "$RUNNER_TEMP/coverage"  # a file that no test loads counts as 100 %
+          grep -q 'updater\.js *|' "$RUNNER_TEMP/coverage"  # a file that no test loads counts as 100 %
 
   shared-page:
     name: Shared Page

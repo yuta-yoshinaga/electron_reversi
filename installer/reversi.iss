@@ -47,7 +47,8 @@ Name: "{autoprograms}\Electron Reversi"; Filename: "{app}\Reversi.exe"
 Name: "{autodesktop}\Electron Reversi"; Filename: "{app}\Reversi.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Reversi.exe"; Description: "{cm:LaunchProgram,Electron Reversi}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Reversi.exe"; Description: "{cm:LaunchProgram,Electron Reversi}"; Flags: nowait postinstall skipifsilent; Check: not IsUpdate
+Filename: "{app}\Reversi.exe"; Flags: nowait; Check: IsUpdate
 
 [Code]
 // Prevent uninstall from removing files while the app is running.
@@ -91,4 +92,29 @@ begin
       Result := False;
       Exit;
     end;
+end;
+
+// The updater starts the new installer with /UPDATE=1 (docs/local/updater.js).
+function IsUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
+// Runs before [InstallDelete], so a failed update leaves the current version intact.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  AppPath: string;
+  Attempt: Integer;
+begin
+  Result := '';
+  if not IsUpdate() then
+    Exit;
+  AppPath := ExpandConstant('{app}\Reversi.exe');
+  if not FileExists(AppPath) then
+    Exit;
+  // Each attempt takes up to 3 seconds.
+  for Attempt := 1 to 10 do
+    if not IsAppLocked(AppPath) then
+      Exit;
+  Result := 'Electron Reversi is still running, so it was not updated. Close it and try again.';
 end;

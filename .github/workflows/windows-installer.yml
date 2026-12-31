@@ -18,13 +18,20 @@ jobs:
   build-and-test:
     name: Build and Test
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - run: npm ci
+      - name: Build the next version for the update test
+        run: |
+          node app-build.js 99.0.0 win32 x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force next_installer | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=99.0.0" "/Onext_installer" installer/reversi.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build the Windows app
         env:
           VERSION: ${{ inputs.version }}
@@ -43,7 +50,7 @@ jobs:
       - name: Test the installer
         env:
           VERSION: ${{ inputs.version }}
-        run: ./tests/windows-installer.ps1 -Installer "windows_installer/Electron-Reversi-Setup-$env:VERSION.exe" -Version $env:VERSION -LogDir "${{ runner.temp }}/installer-logs"
+        run: ./tests/windows-installer.ps1 -Installer "windows_installer/Electron-Reversi-Setup-$env:VERSION.exe" -Version $env:VERSION -NextInstaller "next_installer/Electron-Reversi-Setup-99.0.0.exe" -NextVersion 99.0.0 -LogDir "${{ runner.temp }}/installer-logs"
       - name: Upload installer test logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

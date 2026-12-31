@@ -52,3 +52,32 @@ test('Electron main window lifecycle', () => {
     delete require.cache[path.resolve(__dirname, '../docs/main.js')];
   }
 });
+
+test('only the packaged app has the updater, which starts once', async () => {
+  for (const isPackaged of [false, true]) {
+    const calls = { menus: [], fetched: [] };
+    const app = Object.assign(new EventEmitter(), { isPackaged, quit() {}, getVersion: () => '2.3.0', getPath: () => path.join(__dirname, 'no such folder') });
+    class BrowserWindow extends EventEmitter { loadURL() {} isDestroyed() { return false; } }
+    const electron = {
+      app, BrowserWindow, session: { defaultSession: { setSpellCheckerLanguages() {} } }, shell: {}, dialog: {},
+      net: { fetch: async (url) => { calls.fetched.push(url); throw new Error('offline'); } },
+      Menu: { buildFromTemplate: (template) => template, setApplicationMenu: (menu) => calls.menus.push(menu) },
+    };
+    const originalLoad = Module._load;
+    const mainPath = path.resolve(__dirname, '../docs/main.js');
+    try {
+      Module._load = function (request, ...rest) { return request === 'electron' ? electron : originalLoad.call(this, request, ...rest); };
+      delete require.cache[mainPath];
+      require(mainPath);
+      app.emit('ready');
+      app.emit('activate');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    } finally {
+      Module._load = originalLoad;
+      delete require.cache[mainPath];
+    }
+    assert.equal(calls.menus.length, isPackaged ? 1 : 0);
+    assert.equal(calls.fetched.length, isPackaged ? 1 : 0);
+    if (isPackaged) assert.equal(calls.menus[0].at(-1).submenu[0].id, 'check-for-updates');
+  }
+});
