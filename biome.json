@@ -10,7 +10,7 @@
       "docs/local/*.js",
       "!docs/local/engine.js",
       "docs/main.js",
-      "win-build.js",
+      "app-build.js",
       "engine/**",
       "tests/**/*.js",
       "e2e/*.js",

@@ -9,3 +9,7 @@ __pycache__/
 .claude/settings.local.json
 e2e/node_modules/
 e2e/test-results/
+
+Reversi-darwin-arm64
+linux_installer
+mac_installer
