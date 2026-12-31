@@ -16,14 +16,61 @@ const validSession = (value: any): boolean => {
   const board = value?.mReversi;
   const setting = value?.mSetting;
   const boardFields = ["mMasuSts", "mMasuStsOld", "mMasuStsEnaB", "mMasuStsCntB", "mMasuStsEnaW", "mMasuStsCntW"];
-  const boardArrays = boardFields.every((key) => Array.isArray(board?.[key]) && board[key].length >= 6 && board[key].every((row: unknown) => Array.isArray(row) && row.length >= 6));
+  const boardArrays = boardFields.every((key) => Array.isArray(board?.[key]) && board[key].length === board.mMasuCntMax && board[key].every((row: unknown) => Array.isArray(row) && row.length === board.mMasuCntMax));
   const boardLists = Array.isArray(board?.mMasuPointB) && Array.isArray(board?.mMasuPointW) && Array.isArray(board?.mMasuHist);
-  return boardArrays && boardLists && Number.isInteger(board.mMasuCnt) && board.mMasuCnt >= 6 && board.mMasuCnt <= 20 &&
-    Number.isInteger(board.mMasuHistCur) && Number.isInteger(board.mMasuPointCntB) && Number.isInteger(board.mMasuPointCntW) &&
-    Number.isInteger(board.mMasuBetCntB) && Number.isInteger(board.mMasuBetCntW) && setting !== null && typeof setting === "object" &&
+  return boardArrays && boardLists &&
+    Number.isInteger(board.mMasuCntMax) && board.mMasuCntMax >= 6 && board.mMasuCntMax <= 16 &&
+    board.mMasuPointB.length === board.mMasuCntMax * board.mMasuCntMax &&
+    board.mMasuPointW.length === board.mMasuCntMax * board.mMasuCntMax &&
+    board.mMasuHist.length === board.mMasuCntMax * board.mMasuCntMax &&
+    Number.isInteger(board.mMasuCnt) && board.mMasuCnt >= 6 && board.mMasuCnt <= board.mMasuCntMax &&
+    Number.isInteger(board.mMasuHistCur) && Number.isInteger(board.mMasuPointCntB) &&
+    Number.isInteger(board.mMasuPointCntW) &&
+    Number.isInteger(board.mMasuBetCntB) && Number.isInteger(board.mMasuBetCntW) &&
+    setting !== null && typeof setting === "object" &&
     Number.isInteger(setting.mMasuCnt) && setting.mMasuCnt >= 6 && setting.mMasuCnt <= 20 &&
     ["mMode", "mType", "mPlayer", "mAssist", "mGameSpd", "mEndAnim", "mMasuCntMenu", "mPlayCpuInterVal", "mPlayDrawInterVal", "mEndDrawInterVal", "mEndInterVal", "mTheme"].every((key) => Object.hasOwn(setting, key)) &&
     Number.isInteger(value.mCurColor) && Array.isArray(value.mCpu) && Array.isArray(value.mEdge) && Number.isInteger(value.mGameEndSts) && Number.isInteger(value.mPlayLock);
+};
+const newPlay = (): any => {
+  return attachHandlers(new ReversiPlay());
+};
+const attachHandlers = (play: any): any => {
+  play.setmDelegate(new ReversiPlayDelegate(new ReversiPlayInterfaceImpl()));
+  play.setmCallbacks(new CallbacksJson());
+  return play;
+};
+const startGame = (setting: any): any => {
+  const play = newPlay();
+  play.setSetting(setting);
+  play.reset();
+  return play;
+};
+const restoreSession = (session: any): any => {
+  const play = new ReversiPlay();
+  play.setSession(session);
+  return attachHandlers(play);
+};
+const restoreCookie = (code: string): any => {
+  const play = GameCookie.decode(code);
+  return play === null ? null : attachHandlers(play);
+};
+const save = (play: any, store: StorageLike): { status: number; body: any } => {
+  const body = { Auth: "[SUCCESS]", Callbacks: play.getmCallbacks() };
+  store.setItem(KEY, JSON.stringify({ engine: ENGINE_VERSION, session: play, code: play.isEnded() ? null : GameCookie.encode(play) }));
+  return { status: 200, body };
+};
+const run = (play: any, func: string, data: any): any => {
+  if (func === "redraw") play.redraw();
+  else if (func === "reset") play.reset();
+  else if (func === "reversiPlay") play.play(Number(data.y), Number(data.x));
+  else play.undo();
+  return play;
+};
+const isReadable = (code: any): boolean => {
+  if (typeof code !== "string") return false;
+  try { return GameCookie.decode(code) !== null; }
+  catch (_) { return false; }
 };
 const answer = (data: any, store: StorageLike): { status: number; body: any } => {
   try {
@@ -34,38 +81,35 @@ const answer = (data: any, store: StorageLike): { status: number; body: any } =>
       setting = ReversiSetting.fromPara(data.para);
       if (setting === null) return { status: 400, body: EMPTY };
     }
+    if (func === "setSetting") {
+      const play = startGame(setting);
+      return save(play, store);
+    }
     let saved: any = null;
     try { const raw = store.getItem(KEY); if (raw) saved = JSON.parse(raw); } catch (_) { saved = null; }
-    const starts = func === "setSetting" || func === "resume";
     const sources: Array<() => any> = [];
     if (saved && typeof saved === "object" && !Array.isArray(saved)) {
       if (saved.engine === ENGINE_VERSION && validSession(saved.session)) {
-        sources.push(() => { const game = new ReversiPlay(); game.setSession(saved.session); return game; });
+        sources.push(() => restoreSession(saved.session));
       }
-      if (typeof saved.code === "string") sources.push(() => GameCookie.decode(saved.code));
+      if (typeof saved.code === "string") sources.push(() => restoreCookie(saved.code));
     }
-    if (starts) sources.push(() => new ReversiPlay());
     let play: any = null;
+    let otherGame = false; // The page asks for a game with other settings than the stored one.
     for (const source of sources) {
-      // A session can be damaged in ways that validSession misses; then the command throws, and the next source counts.
       try {
         play = source();
         if (play === null) continue;
-        play.setmDelegate(new ReversiPlayDelegate(new ReversiPlayInterfaceImpl()));
-        play.setmCallbacks(new CallbacksJson());
-        if (starts) {
-          if (func !== "resume" || !play.continueGame(setting)) { play.setSetting(setting); play.reset(); }
-        } else if (func === "redraw") play.redraw();
-        else if (func === "reset") play.reset();
-        else if (func === "reversiPlay") play.play(Number(data.y), Number(data.x));
-        else play.undo();
+        if (func === "resume") otherGame = !play.continueGame(setting);
+        else run(play, func, data);
         break;
       } catch (_) { play = null; }
     }
-    if (play === null) return { status: 409, body: EMPTY };
-    const body = { Auth: "[SUCCESS]", Callbacks: play.getmCallbacks() };
-    store.setItem(KEY, JSON.stringify({ engine: ENGINE_VERSION, session: play, code: play.isEnded() ? null : GameCookie.encode(play) }));
-    return { status: 200, body };
+    if (play !== null && !otherGame) return save(play, store);
+    // The engine failed, not the stored game: a 409 or a new game would make the player lose it.
+    if (!otherGame && isReadable(saved?.code)) return { status: 500, body: "error" };
+    if (func === "resume") return save(startGame(setting), store);
+    return { status: 409, body: EMPTY };
   } catch (_) { return { status: 500, body: "error" }; }
 };
 const install = (jquery: any, store: StorageLike): void => {

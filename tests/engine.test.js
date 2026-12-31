@@ -185,6 +185,49 @@ test('a session with deeper damage neither stops the game nor blocks a new one',
   }
 });
 
+// Runs a command while the engine fails: when the CPU picks a move, or when a reply gets its moves.
+function withFailure(kind, run) {
+  const { random } = Math;
+  const { push } = Array.prototype;
+  if (kind === 'cpu') Math.random = () => { throw new Error('the engine failed'); };
+  else {
+    Array.prototype.push = function (...items) {
+      if (items[0]?.Function === 'Moves') throw new Error('the engine failed');
+      return push.apply(this, items);
+    };
+  }
+  try { return run(); } finally { Math.random = random; Array.prototype.push = push; }
+}
+
+test('a failure of the engine answers 500 and keeps the game', () => {
+  const store = new Store();
+  start(store, { Mode: 0 });
+  succeeds(play(store, 2, 4));
+  const before = store.getItem(KEY);
+  const [y, x] = firstLegalMove(store.saved.session, 8);
+  assert.equal(withFailure('cpu', () => play(store, y, x)).status, 500);
+  assert.equal(store.getItem(KEY), before);
+  for (const data of [{ func: 'resume', para: '{"Mode":0}' }, { func: 'redraw' }, { func: 'undo' }]) {
+    assert.equal(withFailure('reply', () => answer(data, store)).status, 500, data.func);
+    assert.equal(store.getItem(KEY), before, data.func);
+  }
+  succeeds(play(store, y, x));
+});
+
+test('setSetting takes nothing over from the stored game', () => {
+  const store = new Store();
+  start(store, { Mode: 1 });
+  const { session } = store.saved;
+  const { mMasuCntMax, ...mReversi } = session.mReversi;
+  assert.equal(typeof mMasuCntMax, 'number');
+  store.change({ session: { ...session, mReversi } });
+  assert.equal(movesOf(succeeds(play(store, 2, 4))), '1e3'); // From the moves, not the damaged session.
+  store.change({ session: { ...session, mReversi, mSpare: 1 } });
+  succeeds(start(store, { Mode: 1 }));
+  assert.equal(store.saved.session.mReversi.mMasuCntMax, mMasuCntMax);
+  assert.equal(movesOf(succeeds(play(store, 2, 4))), '1e3');
+});
+
 test('a game that cannot be read is lost, and a new one can start', () => {
   for (const value of ['', '{', 'null', '1', '[]', '{}', '{"engine":"older","session":{},"code":"2.9"}', '{"code":5}']) {
     const store = new Store();
