@@ -15,4 +15,4 @@ mkdir -p "$source/e2e/.bin"
 printf 'module.exports = () => {};\n' > "$source/e2e/global-setup.js"
 printf '#!/usr/bin/env node\nrequire(process.env.SHARED_SERVER);\n' > "$source/e2e/.bin/server"
 chmod +x "$source/e2e/.bin/server"
-(cd "$source/e2e" && npm ci && SHARED_SERVER="$root/e2e/shared-server.js" npm test -- "$@")
+(cd "$source/e2e" && npm ci && npx playwright install --only-shell chromium webkit && SHARED_SERVER="$root/e2e/shared-server.js" npm test -- "$@")

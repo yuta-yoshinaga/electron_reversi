@@ -28,6 +28,20 @@ test('invalid arguments exit 2 without changing outputs', () => {
 test('sync writes all artifacts and npx failure leaves all artifacts unchanged', () => {
   const { dir, bin } = setup(); try { assert.equal(run(dir, bin, 'sync', sha).status, 0); assert.equal(fs.readFileSync(path.join(dir, 'docs/local/engine.js'), 'utf8'), 'generated engine\n'); assert.equal(fs.readFileSync(path.join(dir, 'tests/golden.json'), 'utf8'), '{"ok":true}\n'); const before = ['docs/local/engine.js', 'tests/golden.json', 'scripts/engine.version'].map((p) => fs.readFileSync(path.join(dir, p), 'utf8')); const result = cp.spawnSync('bash', [path.join(dir, 'scripts/build-engine.sh'), 'sync', sha], { cwd: dir, env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, FAKE_ARCHIVE: path.join(dir, 'fake'), FAIL_NPX: '1' }, encoding: 'utf8' }); assert.notEqual(result.status, 0); assert.deepEqual(['docs/local/engine.js', 'tests/golden.json', 'scripts/engine.version'].map((p) => fs.readFileSync(path.join(dir, p), 'utf8')), before); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
-test('check detects a changed artifact', () => {
-  const { dir, bin } = setup(); try { assert.equal(run(dir, bin, 'sync', sha).status, 0); fs.appendFileSync(path.join(dir, 'tests/golden.json'), 'drift'); assert.notEqual(run(dir, bin, 'check').status, 0); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+test('check passes after a sync and detects each changed artifact', () => {
+  const { dir, bin } = setup();
+  try {
+    assert.equal(run(dir, bin, 'sync', sha).status, 0);
+    assert.equal(run(dir, bin, 'check').status, 0);
+    for (const name of ['docs/local/engine.js', 'tests/golden.json']) {
+      const file = path.join(dir, name);
+      const original = fs.readFileSync(file);
+      fs.appendFileSync(file, 'drift');
+      const result = run(dir, bin, 'check');
+      assert.equal(result.status, 1, name);
+      assert.match(result.stderr, new RegExp(path.basename(name)));
+      fs.writeFileSync(file, original);
+    }
+    assert.equal(run(dir, bin, 'check').status, 0);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

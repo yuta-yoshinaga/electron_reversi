@@ -168,6 +168,23 @@ test('a game of another version, or with a damaged session, goes on from its mov
   }
 });
 
+test('a session with deeper damage neither stops the game nor blocks a new one', () => {
+  const damages = [{ mMasuPointB: [], mMasuPointW: [] }, { mMasuHist: [], mMasuHistCur: 1 }, { mMasuHistCur: 9999 }];
+  for (const damage of damages) {
+    for (const [data, moves] of [
+      [{ func: 'reversiPlay', y: 2, x: 3 }, '1e3 2d3'], [{ func: 'undo' }, ''], [{ func: 'reset' }, ''],
+      [{ func: 'resume', para: '{"Mode":1}' }, '1e3'], [{ func: 'setSetting', para: '{"Mode":1}' }, ''],
+    ]) {
+      const store = new Store();
+      start(store, { Mode: 1 });
+      play(store, 2, 4);
+      const { session } = store.saved;
+      store.change({ session: { ...session, mReversi: { ...session.mReversi, ...damage } } });
+      assert.equal(movesOf(succeeds(answer(data, store))), moves, `${data.func} ${JSON.stringify(damage)}`);
+    }
+  }
+});
+
 test('a game that cannot be read is lost, and a new one can start', () => {
   for (const value of ['', '{', 'null', '1', '[]', '{}', '{"engine":"older","session":{},"code":"2.9"}', '{"code":5}']) {
     const store = new Store();

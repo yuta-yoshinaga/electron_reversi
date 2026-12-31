@@ -50,8 +50,12 @@ jobs:
       - run: bash scripts/build-engine.sh check
 
   browser-tests:
-    name: Browser Tests
+    name: Browser Tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,5 +67,5 @@ jobs:
       - working-directory: e2e
         run: npx playwright install --with-deps --only-shell chromium webkit
       - working-directory: e2e
-        run: npm test
-      - run: bash scripts/shared-e2e.sh
+        run: npm test -- --project=${{ matrix.browser }}
+      - run: bash scripts/shared-e2e.sh --project=${{ matrix.browser }}

@@ -36,23 +36,33 @@ const answer = (data: any, store: StorageLike): { status: number; body: any } =>
     }
     let saved: any = null;
     try { const raw = store.getItem(KEY); if (raw) saved = JSON.parse(raw); } catch (_) { saved = null; }
-    let game: any = null;
+    const starts = func === "setSetting" || func === "resume";
+    const sources: Array<() => any> = [];
     if (saved && typeof saved === "object" && !Array.isArray(saved)) {
       if (saved.engine === ENGINE_VERSION && validSession(saved.session)) {
-        try { game = new ReversiPlay(); game.setSession(saved.session); } catch (_) { game = null; }
+        sources.push(() => { const game = new ReversiPlay(); game.setSession(saved.session); return game; });
       }
-      if (game === null) { try { game = GameCookie.decode(typeof saved.code === "string" ? saved.code : undefined); } catch (_) { game = null; } }
+      if (typeof saved.code === "string") sources.push(() => GameCookie.decode(saved.code));
     }
-    if (game === null && ["reversiPlay", "reset", "redraw", "undo"].includes(func)) return { status: 409, body: EMPTY };
-    const play: any = game || new ReversiPlay();
-    play.setmDelegate(new ReversiPlayDelegate(new ReversiPlayInterfaceImpl()));
-    play.setmCallbacks(new CallbacksJson());
-    if (func === "setSetting" || func === "resume") {
-      if (func !== "resume" || game === null || !play.continueGame(setting)) { play.setSetting(setting); play.reset(); }
-    } else if (func === "redraw") play.redraw();
-    else if (func === "reset") play.reset();
-    else if (func === "reversiPlay") play.play(Number(data.y), Number(data.x));
-    else if (func === "undo") play.undo();
+    if (starts) sources.push(() => new ReversiPlay());
+    let play: any = null;
+    for (const source of sources) {
+      // A session can be damaged in ways that validSession misses; then the command throws, and the next source counts.
+      try {
+        play = source();
+        if (play === null) continue;
+        play.setmDelegate(new ReversiPlayDelegate(new ReversiPlayInterfaceImpl()));
+        play.setmCallbacks(new CallbacksJson());
+        if (starts) {
+          if (func !== "resume" || !play.continueGame(setting)) { play.setSetting(setting); play.reset(); }
+        } else if (func === "redraw") play.redraw();
+        else if (func === "reset") play.reset();
+        else if (func === "reversiPlay") play.play(Number(data.y), Number(data.x));
+        else play.undo();
+        break;
+      } catch (_) { play = null; }
+    }
+    if (play === null) return { status: 409, body: EMPTY };
     const body = { Auth: "[SUCCESS]", Callbacks: play.getmCallbacks() };
     store.setItem(KEY, JSON.stringify({ engine: ENGINE_VERSION, session: play, code: play.isEnded() ? null : GameCookie.encode(play) }));
     return { status: 200, body };
