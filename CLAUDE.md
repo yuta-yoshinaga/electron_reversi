@@ -40,7 +40,7 @@ Pull requests target `develop`. Merging into `master` publishes the Pages site a
 
 ## Shared hooks
 
-Files listed in `.claude/hooks/shared-hooks.manifest` are exact copies from go_trumpcards at the commit in `scripts/shared-hooks.conf`; CI checks them. Make shared changes there, then run `bash scripts/shared-hooks.sh sync <SHA>` with a commit of its `develop` and review the diff. Put repository-specific checks in local hooks. See [shared-hooks.md](https://github.com/yuta-yoshinaga/go_trumpcards/blob/develop/docs/shared-hooks.md).
+Files listed in `.claude/hooks/shared-hooks.manifest` are exact copies from repo-standards at the commit in `scripts/shared-hooks.conf`; CI checks them. Make shared changes there, then run `bash scripts/shared-hooks.sh sync <SHA>` with a commit of its `main` and review the diff. Put repository-specific checks in local hooks. See [shared-hooks.md](https://github.com/yuta-yoshinaga/repo-standards/blob/main/docs/shared-hooks.md).
 
 ## Commit message format
 

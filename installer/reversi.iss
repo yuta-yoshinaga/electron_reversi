@@ -2,7 +2,12 @@
   #error AppVersion must be supplied with /DAppVersion
 #endif
 
+; Only tests use "no": on a CI machine, closing another program can freeze the machine.
+#ifndef CloseApps
+  #define CloseApps "yes"
+#endif
 [Setup]
+CloseApplications={#CloseApps}
 ; Keep this ID stable so updates find the existing installation.
 AppId={{6B0C3C52-6C1E-4C57-9D0B-2F6B1B7C8E41}
 AppName=Electron Reversi

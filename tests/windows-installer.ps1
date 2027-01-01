@@ -32,8 +32,10 @@ function Entries {
   } | Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -like '*Electron Reversi*' })
 }
 # PowerShell does not wait for a GUI program by itself.
+# A program of the CI machine sometimes holds the new exe. The installer would close it, and then the whole machine stops responding.
+# So the installer must not close any program here.
 function Run($file, $log, [switch] $MustFail, [string[]] $Extra = @()) {
-  $process = Start-Process $file -PassThru -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$LogDir\$log`"") + $Extra)
+  $process = Start-Process $file -PassThru -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOCLOSEAPPLICATIONS', "/LOG=`"$LogDir\$log`"") + $Extra)
   if (-not $process.WaitForExit(180000)) { $process.Kill(); throw "FAILED: $log did not end in 3 minutes" }
   Assert (($process.ExitCode -ne 0) -eq [bool] $MustFail) "$log exit code is $($process.ExitCode)"
 }
