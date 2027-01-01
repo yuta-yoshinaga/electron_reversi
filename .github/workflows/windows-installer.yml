@@ -30,7 +30,7 @@ jobs:
           node app-build.js 99.0.0 win32 x64
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force next_installer | Out-Null
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=99.0.0" "/Onext_installer" installer/reversi.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=99.0.0" "/DCloseApps=no" "/Onext_installer" installer/reversi.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build the Windows app
         env:
