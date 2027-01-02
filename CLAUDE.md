@@ -22,7 +22,7 @@
 
 Do not edit the shared screen files in `docs/` by hand. Change them in reversigo and sync the release with `scripts/shared-page.sh sync <tag>`. The sync replaces shared JavaScript, CSS, images, fonts, `index.html` and `manifest.json`; local additions belong in `docs/local/` so sync keeps them.
 
-`engine/local.ts` adapts reversinodejs game processing to the page's local AJAX transport. `engine/buffer.ts` supplies UTF-8 byte length to settings validation. `scripts/build-engine.sh sync <SHA>` pins the source commit in `scripts/engine.version`, builds `docs/local/engine.js`, and copies `tests/golden.json`. `check` regenerates both and compares them.
+`engine/local.ts` adapts reversinodejs game processing to the page's local AJAX transport. It runs the use cases of reversinodejs (`ReversiInteractor`) and its JSON presenter, and keeps only the storage and the choice between the stored session and the moves here. `engine/buffer.ts` supplies UTF-8 byte length to settings validation. `scripts/build-engine.sh sync <SHA>` pins the source commit in `scripts/engine.version`, builds `docs/local/engine.js`, and copies `tests/golden.json`. `check` regenerates both and compares them.
 
 `docs/local/updater.js` runs only in packaged apps. It finds a release by its `vX.Y.Z` tag, the asset name `Electron-Reversi-Setup-<version>.exe` and the SHA-256 digest of that asset, and starts the installer with `/UPDATE=1` (`installer/reversi.iss`). Do not change any of these: released versions depend on them and could no longer update.
 

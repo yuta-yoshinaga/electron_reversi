@@ -188,18 +188,18 @@ test('a session with deeper damage neither stops the game nor blocks a new one',
   }
 });
 
-// Runs a command while the engine fails: when the CPU picks a move, or when a reply gets its moves.
+// Runs a command while the engine fails: when the CPU picks a move, or when a reply is made from the events.
 function withFailure(kind, run) {
   const { random } = Math;
-  const { push } = Array.prototype;
+  const { map } = Array.prototype;
   if (kind === 'cpu') Math.random = () => { throw new Error('the engine failed'); };
   else {
-    Array.prototype.push = function (...items) {
-      if (items[0]?.Function === 'Moves') throw new Error('the engine failed');
-      return push.apply(this, items);
+    Array.prototype.map = function (...args) {
+      if (this.some((item) => item?.type === 'moves')) throw new Error('the engine failed');
+      return map.apply(this, args);
     };
   }
-  try { return run(); } finally { Math.random = random; Array.prototype.push = push; }
+  try { return run(); } finally { Math.random = random; Array.prototype.map = map; }
 }
 
 test('a failure of the engine answers 500 and keeps the game', () => {
