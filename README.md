@@ -127,6 +127,16 @@ npm start
 
 `master` にマージすると、GitHub Pages に反映されます。すべての配布物の試験に通ると、[Release](https://github.com/yuta-yoshinaga/electron_reversi/releases) も作られます。
 
+## コントリビューション
+
+コントリビューション歓迎です！手順は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+
+1. Fork する
+2. `develop` からブランチを作る (`git switch -c feat/amazing-feature`)
+3. コミットする (`git commit -m 'feat: add amazing feature'`)
+4. push する (`git push origin feat/amazing-feature`)
+5. `develop` へ Pull Request を送る
+
 ## Privacy policy
 Games and settings stay on your computer and are not sent. The installed app connects to GitHub to check for a new version at most once a day when it starts; if a check fails, it tries again at the next start. It also connects when you choose “更新を確認” (check for updates) in the “更新” (Update) menu, where you can turn off the check at the start. On Windows, the app downloads an installer from GitHub only when you choose “更新する” (update). The browser version does not check for updates. If you select a color theme that uses web fonts, the program loads them from Google Fonts while that theme is selected ([Google privacy policy](https://policies.google.com/privacy)).
 
