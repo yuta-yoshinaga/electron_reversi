@@ -80,8 +80,10 @@ jobs:
           node-version-file: .node-version
       - working-directory: e2e
         run: npm ci
-      - working-directory: e2e
-        run: npx playwright install --with-deps --only-shell chromium webkit
+      - uses: yuta-yoshinaga/repo-standards/.github/actions/playwright@d2a82f2838898fae0a91ebdae99716e97d37ff03
+        with:
+          browser: ${{ matrix.browser }}
+          directory: e2e
       - working-directory: e2e
         run: npm test -- --project=${{ matrix.browser }}
       - run: bash scripts/shared-e2e.sh --project=${{ matrix.browser }}
