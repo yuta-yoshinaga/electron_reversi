@@ -1,9 +1,8 @@
-import ReversiPlay = require("./ReversiPlay");
-import ReversiSetting = require("./ReversiSetting");
-import CallbacksJson = require("./CallbacksJson");
-import ReversiPlayDelegate = require("./ReversiPlayDelegate");
-import ReversiPlayInterfaceImpl = require("./ReversiPlayInterfaceImpl");
-import GameCookie = require("./GameCookie");
+import ReversiPlay = require("./model/ReversiPlay");
+import ReversiSetting = require("./model/ReversiSetting");
+import ReversiInteractor = require("./usecase/ReversiInteractor");
+import GameCookie = require("./adapter/GameCookie");
+import ReversiJsonPresenter = require("./adapter/ReversiJsonPresenter");
 
 declare const ENGINE_VERSION: string;
 // Answers the commands of the shared page as POST /FrontController of reversinodejs does, without a server.
@@ -32,40 +31,28 @@ const validSession = (value: any): boolean => {
     ["mMode", "mType", "mPlayer", "mAssist", "mGameSpd", "mEndAnim", "mMasuCntMenu", "mPlayCpuInterVal", "mPlayDrawInterVal", "mEndDrawInterVal", "mEndInterVal", "mTheme"].every((key) => Object.hasOwn(setting, key)) &&
     Number.isInteger(value.mCurColor) && Array.isArray(value.mCpu) && Array.isArray(value.mEdge) && Number.isInteger(value.mGameEndSts) && Number.isInteger(value.mPlayLock);
 };
-const newPlay = (): any => {
-  return attachHandlers(new ReversiPlay());
-};
-const attachHandlers = (play: any): any => {
-  play.setmDelegate(new ReversiPlayDelegate(new ReversiPlayInterfaceImpl()));
-  play.setmCallbacks(new CallbacksJson());
-  return play;
-};
-const startGame = (setting: any): any => {
-  const play = newPlay();
-  play.setSetting(setting);
-  play.reset();
-  return play;
-};
 const restoreSession = (session: any): any => {
   const play = new ReversiPlay();
   play.setSession(session);
-  return attachHandlers(play);
+  return play;
 };
-const restoreCookie = (code: string): any => {
-  const play = GameCookie.decode(code);
-  return play === null ? null : attachHandlers(play);
+type Played = { play: any; body: any };
+const operate = (play: any, operation: (interactor: ReversiInteractor) => void): Played => {
+  const presenter = new ReversiJsonPresenter();
+  operation(new ReversiInteractor(play, presenter));
+  return { play, body: presenter.response() };
 };
-const save = (play: any, store: StorageLike): { status: number; body: any } => {
-  const body = { Auth: "[SUCCESS]", Callbacks: play.getmCallbacks() };
+const startGame = (setting: any): Played => operate(new ReversiPlay(), (interactor) => interactor.setSetting(setting));
+const run = (play: any, func: string, data: any, setting: any): Played => operate(play, (interactor) => {
+  if (func === "resume") interactor.resume(setting, true);
+  else if (func === "redraw") interactor.redraw();
+  else if (func === "reset") interactor.reset();
+  else if (func === "reversiPlay") interactor.play(Number(data.y), Number(data.x));
+  else interactor.undo();
+});
+const save = ({ play, body }: Played, store: StorageLike): { status: number; body: any } => {
   store.setItem(KEY, JSON.stringify({ engine: ENGINE_VERSION, session: play, code: play.isEnded() ? null : GameCookie.encode(play) }));
   return { status: 200, body };
-};
-const run = (play: any, func: string, data: any): any => {
-  if (func === "redraw") play.redraw();
-  else if (func === "reset") play.reset();
-  else if (func === "reversiPlay") play.play(Number(data.y), Number(data.x));
-  else play.undo();
-  return play;
 };
 const isReadable = (code: any): boolean => {
   if (typeof code !== "string") return false;
@@ -81,10 +68,7 @@ const answer = (data: any, store: StorageLike): { status: number; body: any } =>
       setting = ReversiSetting.fromPara(data.para);
       if (setting === null) return { status: 400, body: EMPTY };
     }
-    if (func === "setSetting") {
-      const play = startGame(setting);
-      return save(play, store);
-    }
+    if (func === "setSetting") return save(startGame(setting), store);
     let saved: any = null;
     try { const raw = store.getItem(KEY); if (raw) saved = JSON.parse(raw); } catch (_) { saved = null; }
     const sources: Array<() => any> = [];
@@ -92,22 +76,20 @@ const answer = (data: any, store: StorageLike): { status: number; body: any } =>
       if (saved.engine === ENGINE_VERSION && validSession(saved.session)) {
         sources.push(() => restoreSession(saved.session));
       }
-      if (typeof saved.code === "string") sources.push(() => restoreCookie(saved.code));
+      if (typeof saved.code === "string") sources.push(() => GameCookie.decode(saved.code));
     }
-    let play: any = null;
-    let otherGame = false; // The page asks for a game with other settings than the stored one.
+    let played: Played | null = null;
     for (const source of sources) {
       try {
-        play = source();
+        const play = source();
         if (play === null) continue;
-        if (func === "resume") otherGame = !play.continueGame(setting);
-        else run(play, func, data);
+        played = run(play, func, data, setting);
         break;
-      } catch (_) { play = null; }
+      } catch (_) { played = null; }
     }
-    if (play !== null && !otherGame) return save(play, store);
+    if (played !== null) return save(played, store);
     // The engine failed, not the stored game: a 409 or a new game would make the player lose it.
-    if (!otherGame && isReadable(saved?.code)) return { status: 500, body: "error" };
+    if (isReadable(saved?.code)) return { status: 500, body: "error" };
     if (func === "resume") return save(startGame(setting), store);
     return { status: 409, body: EMPTY };
   } catch (_) { return { status: 500, body: "error" }; }
