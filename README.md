@@ -73,7 +73,7 @@ sudo apt install ./electron-reversi_x.y.z_amd64.deb
 - Mac: `~/Library/Application Support/Reversi`
 - Linux: `~/.config/Reversi`
 
-## ソースから動かす
+## 動かし方
 
 Node.js 22.12 以降が必要です。動作は Node.js 26 で確認しています。
 
@@ -132,6 +132,6 @@ Games and settings stay on your computer and are not sent. The installed app con
 
 対局や設定は PC に保存し、送信しません。インストールしたアプリは起動時に 1 日 1 回まで、新しい版があるかを GitHub に確認します。確認できなかったときは、次の起動時にもう一度確認します。メニューの「更新を確認」を選んだときも GitHub に接続します。起動時の確認は、メニューの「更新」から止められます。Windows では利用者が「更新する」を選んだときだけ GitHub からインストーラーをダウンロードします。ブラウザ版は更新を確認しません。Web フォントを使うテーマを選んだときは Google Fonts に接続します。
 
-## License
+## ライセンス
 
 [MIT](LICENSE)
